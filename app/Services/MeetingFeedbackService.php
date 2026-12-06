@@ -4,12 +4,14 @@ namespace App\Services;
 
 use App\Repositories\MeetingFeedbackRepository;
 use App\Repositories\MeetingRepository;
+use Carbon\Carbon;
 use Exception;
 use Illuminate\Support\Facades\Auth;
 
 class MeetingFeedbackService
 {
     protected $repository;
+
     protected $meetingRepository;
 
     public function __construct(
@@ -46,8 +48,8 @@ class MeetingFeedbackService
         $meeting = $this->meetingRepository->findMeetingById($meetingId);
 
         // Check if meeting has ended (can only feedback after meeting)
-        $endDate = \Carbon\Carbon::parse($meeting->end_date)->endOfDay();
-        if (\Carbon\Carbon::now()->lt($endDate)) {
+        $endDate = Carbon::parse($meeting->end_date)->endOfDay();
+        if (Carbon::now()->lt($endDate)) {
             throw new Exception('Belum bisa memberikan feedback. Meeting belum selesai.');
         }
 
@@ -76,7 +78,7 @@ class MeetingFeedbackService
     {
         $feedback = $this->repository->find($feedbackId);
 
-        if (!$feedback) {
+        if (! $feedback) {
             throw new Exception('Feedback tidak ditemukan.');
         }
 
@@ -94,7 +96,7 @@ class MeetingFeedbackService
     {
         $feedback = $this->repository->find($feedbackId);
 
-        if (!$feedback) {
+        if (! $feedback) {
             throw new Exception('Feedback tidak ditemukan.');
         }
 
@@ -114,12 +116,12 @@ class MeetingFeedbackService
         $userId = Auth::id();
 
         // Check if meeting has ended
-        $endDate = \Carbon\Carbon::parse($meeting->end_date)->endOfDay();
-        $hasEnded = \Carbon\Carbon::now()->gte($endDate);
+        $endDate = Carbon::parse($meeting->end_date)->endOfDay();
+        $hasEnded = Carbon::now()->gte($endDate);
 
         // Check if user already gave feedback
         $hasGiven = $this->repository->hasUserGivenFeedback($meetingId, $userId);
 
-        return $hasEnded && !$hasGiven;
+        return $hasEnded && ! $hasGiven;
     }
 }

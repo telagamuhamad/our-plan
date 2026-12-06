@@ -23,12 +23,12 @@ class ProfileApiController extends Controller
 
             return response()->json([
                 'success' => true,
-                'data' => $user
+                'data' => $user,
             ]);
         } catch (Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => $e->getMessage()
+                'message' => $e->getMessage(),
             ], 500);
         }
     }
@@ -70,12 +70,12 @@ class ProfileApiController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => 'Profil berhasil diperbarui!',
-                'data' => $user->fresh()
+                'data' => $user->fresh(),
             ]);
         } catch (Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => $e->getMessage()
+                'message' => $e->getMessage(),
             ], 500);
         }
     }
@@ -92,13 +92,13 @@ class ProfileApiController extends Controller
 
         $user = Auth::user();
 
-        if (!Hash::check($request->current_password, $user->password)) {
+        if (! Hash::check($request->current_password, $user->password)) {
             return response()->json([
                 'success' => false,
                 'message' => 'Password saat ini salah.',
                 'errors' => [
-                    'current_password' => ['Password saat ini salah.']
-                ]
+                    'current_password' => ['Password saat ini salah.'],
+                ],
             ], 422);
         }
 
@@ -109,12 +109,12 @@ class ProfileApiController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Password berhasil diperbarui!'
+                'message' => 'Password berhasil diperbarui!',
             ]);
         } catch (Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => $e->getMessage()
+                'message' => $e->getMessage(),
             ], 500);
         }
     }
@@ -133,7 +133,7 @@ class ProfileApiController extends Controller
         try {
             if ($request->hasFile('avatar')) {
                 // Delete old avatar if it's stored locally
-                if ($user->avatar_url && !str_starts_with($user->avatar_url, 'http')) {
+                if ($user->avatar_url && ! str_starts_with($user->avatar_url, 'http')) {
                     $oldPath = str_replace('/storage/', '', $user->avatar_url);
                     if (Storage::disk('public')->exists($oldPath)) {
                         Storage::disk('public')->delete($oldPath);
@@ -141,7 +141,7 @@ class ProfileApiController extends Controller
                 }
 
                 $path = $request->file('avatar')->store('avatars', 'public');
-                $user->avatar_url = '/storage/' . $path;
+                $user->avatar_url = '/storage/'.$path;
                 $user->save();
             }
 
@@ -149,13 +149,13 @@ class ProfileApiController extends Controller
                 'success' => true,
                 'message' => 'Foto profil berhasil diperbarui!',
                 'data' => [
-                    'avatar_url' => $user->avatar_url
-                ]
+                    'avatar_url' => $user->avatar_url,
+                ],
             ]);
         } catch (Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => $e->getMessage()
+                'message' => $e->getMessage(),
             ], 500);
         }
     }
@@ -168,7 +168,7 @@ class ProfileApiController extends Controller
         $user = Auth::user();
 
         try {
-            if ($user->avatar_url && !str_starts_with($user->avatar_url, 'http')) {
+            if ($user->avatar_url && ! str_starts_with($user->avatar_url, 'http')) {
                 $oldPath = str_replace('/storage/', '', $user->avatar_url);
                 if (Storage::disk('public')->exists($oldPath)) {
                     Storage::disk('public')->delete($oldPath);
@@ -182,13 +182,13 @@ class ProfileApiController extends Controller
                 'success' => true,
                 'message' => 'Foto profil berhasil dihapus!',
                 'data' => [
-                    'avatar_url' => null
-                ]
+                    'avatar_url' => null,
+                ],
             ]);
         } catch (Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => $e->getMessage()
+                'message' => $e->getMessage(),
             ], 500);
         }
     }

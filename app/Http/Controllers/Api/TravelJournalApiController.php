@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\DB;
 class TravelJournalApiController extends Controller
 {
     protected $service;
+
     protected $travelService;
 
     public function __construct(TravelJournalService $service, TravelService $travelService)
@@ -31,12 +32,12 @@ class TravelJournalApiController extends Controller
 
             return response()->json([
                 'success' => true,
-                'data' => $journals
+                'data' => $journals,
             ]);
         } catch (Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => $e->getMessage()
+                'message' => $e->getMessage(),
             ], 500);
         }
     }
@@ -51,12 +52,12 @@ class TravelJournalApiController extends Controller
 
             return response()->json([
                 'success' => true,
-                'data' => $journal
+                'data' => $journal,
             ]);
         } catch (Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => $e->getMessage()
+                'message' => $e->getMessage(),
             ], 404);
         }
     }
@@ -87,14 +88,14 @@ class TravelJournalApiController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => 'Journal berhasil ditulis!',
-                'data' => $journal
+                'data' => $journal,
             ], 201);
         } catch (Exception $e) {
             DB::rollBack();
 
             return response()->json([
                 'success' => false,
-                'message' => $e->getMessage()
+                'message' => $e->getMessage(),
             ], 500);
         }
     }
@@ -124,14 +125,14 @@ class TravelJournalApiController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => 'Journal berhasil diupdate!',
-                'data' => $journal
+                'data' => $journal,
             ]);
         } catch (Exception $e) {
             DB::rollBack();
 
             return response()->json([
                 'success' => false,
-                'message' => $e->getMessage()
+                'message' => $e->getMessage(),
             ], 500);
         }
     }
@@ -150,14 +151,14 @@ class TravelJournalApiController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Journal berhasil dihapus!'
+                'message' => 'Journal berhasil dihapus!',
             ]);
         } catch (Exception $e) {
             DB::rollBack();
 
             return response()->json([
                 'success' => false,
-                'message' => $e->getMessage()
+                'message' => $e->getMessage(),
             ], 500);
         }
     }
@@ -173,12 +174,12 @@ class TravelJournalApiController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => $journal->is_favorite ? 'Ditandai sebagai favorit!' : 'Dihapus dari favorit!',
-                'data' => $journal
+                'data' => $journal,
             ]);
         } catch (Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => $e->getMessage()
+                'message' => $e->getMessage(),
             ], 500);
         }
     }
@@ -196,13 +197,13 @@ class TravelJournalApiController extends Controller
                 'success' => true,
                 'data' => [
                     'travel' => $travel,
-                    'journals' => $journals
-                ]
+                    'journals' => $journals,
+                ],
             ]);
         } catch (Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => $e->getMessage()
+                'message' => $e->getMessage(),
             ], 500);
         }
     }

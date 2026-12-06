@@ -115,6 +115,7 @@ class TravelJournal extends Model
                     ->orWhere('content', 'like', "%{$search}%");
             });
         }
+
         return $query;
     }
 
@@ -124,7 +125,7 @@ class TravelJournal extends Model
     public function getExcerptAttribute($length = 100)
     {
         return strlen($this->content) > $length
-            ? substr($this->content, 0, $length) . '...'
+            ? substr($this->content, 0, $length).'...'
             : $this->content;
     }
 }

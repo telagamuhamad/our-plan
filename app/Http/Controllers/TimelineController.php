@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
 use App\Http\Requests\AddCommentRequest;
 use App\Http\Requests\AddReactionRequest;
 use App\Http\Requests\CreatePostRequest;
@@ -67,7 +66,7 @@ class TimelineController extends Controller
         } catch (Exception $e) {
             return back()
                 ->withInput()
-                ->with('error', 'Gagal membuat postingan: ' . $e->getMessage());
+                ->with('error', 'Gagal membuat postingan: '.$e->getMessage());
         }
     }
 
@@ -82,7 +81,7 @@ class TimelineController extends Controller
             // Mark notification as read if accessed from notification
             if ($request->has('notification_id')) {
                 $notification = Auth::user()->notifications()->find($request->input('notification_id'));
-                if ($notification && !$notification->is_read) {
+                if ($notification && ! $notification->is_read) {
                     $notification->markAsRead();
                 }
             }
@@ -135,7 +134,7 @@ class TimelineController extends Controller
         } catch (Exception $e) {
             return back()
                 ->withInput()
-                ->with('error', 'Gagal memperbarui postingan: ' . $e->getMessage());
+                ->with('error', 'Gagal memperbarui postingan: '.$e->getMessage());
         }
     }
 
@@ -179,6 +178,7 @@ class TimelineController extends Controller
             if ($request->expectsJson()) {
                 return response()->json(['success' => false, 'message' => $e->getMessage()], 400);
             }
+
             return back()->with('error', $e->getMessage());
         }
     }

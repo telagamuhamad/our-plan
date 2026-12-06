@@ -82,7 +82,7 @@ class TravelJournalRepository
      */
     public function toggleFavorite(TravelJournal $journal)
     {
-        $journal->is_favorite = !$journal->is_favorite;
+        $journal->is_favorite = ! $journal->is_favorite;
         $journal->save();
 
         return $journal;

@@ -17,6 +17,7 @@ class ProfileController extends Controller
     public function edit()
     {
         $user = Auth::user();
+
         return view('profile.edit', compact('user'));
     }
 
@@ -66,7 +67,7 @@ class ProfileController extends Controller
 
         $user = Auth::user();
 
-        if (!Hash::check($request->current_password, $user->password)) {
+        if (! Hash::check($request->current_password, $user->password)) {
             return back()->withErrors(['current_password' => 'Password saat ini salah.']);
         }
 
@@ -90,7 +91,7 @@ class ProfileController extends Controller
 
         if ($request->hasFile('avatar')) {
             // Delete old avatar if it's stored locally
-            if ($user->avatar_url && !str_starts_with($user->avatar_url, 'http')) {
+            if ($user->avatar_url && ! str_starts_with($user->avatar_url, 'http')) {
                 $oldPath = str_replace('/storage/', '', $user->avatar_url);
                 if (Storage::disk('public')->exists($oldPath)) {
                     Storage::disk('public')->delete($oldPath);
@@ -98,7 +99,7 @@ class ProfileController extends Controller
             }
 
             $path = $request->file('avatar')->store('avatars', 'public');
-            $user->avatar_url = '/storage/' . $path;
+            $user->avatar_url = '/storage/'.$path;
             $user->save();
         }
 
@@ -112,7 +113,7 @@ class ProfileController extends Controller
     {
         $user = Auth::user();
 
-        if ($user->avatar_url && !str_starts_with($user->avatar_url, 'http')) {
+        if ($user->avatar_url && ! str_starts_with($user->avatar_url, 'http')) {
             $oldPath = str_replace('/storage/', '', $user->avatar_url);
             if (Storage::disk('public')->exists($oldPath)) {
                 Storage::disk('public')->delete($oldPath);

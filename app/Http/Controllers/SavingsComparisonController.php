@@ -3,8 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Services\SavingsComparisonService;
-use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class SavingsComparisonController extends Controller
 {
@@ -19,7 +19,7 @@ class SavingsComparisonController extends Controller
     {
         $comparison = $this->comparisonService->getComparisonData($request->user());
 
-        if (!$comparison) {
+        if (! $comparison) {
             return back()->with('error', 'Anda belum terhubung dengan partner. Hubungkan terlebih dahulu untuk melihat perbandingan.');
         }
 
@@ -39,7 +39,7 @@ class SavingsComparisonController extends Controller
     {
         $comparison = $this->comparisonService->getComparisonData($request->user());
 
-        if (!$comparison) {
+        if (! $comparison) {
             return response()->json(['error' => 'No partner found'], 404);
         }
 
@@ -55,7 +55,7 @@ class SavingsComparisonController extends Controller
     {
         $comparison = $this->comparisonService->getComparisonData($request->user());
 
-        if (!$comparison) {
+        if (! $comparison) {
             return response()->json(['error' => 'No partner found'], 404);
         }
 
@@ -71,7 +71,7 @@ class SavingsComparisonController extends Controller
     {
         $comparison = $this->comparisonService->getComparisonData($request->user());
 
-        if (!$comparison) {
+        if (! $comparison) {
             return response()->json(['error' => 'No partner found'], 404);
         }
 
@@ -87,7 +87,7 @@ class SavingsComparisonController extends Controller
     {
         $comparison = $this->comparisonService->getComparisonData($request->user());
 
-        if (!$comparison) {
+        if (! $comparison) {
             return response()->json(['error' => 'No partner found'], 404);
         }
 
@@ -103,7 +103,7 @@ class SavingsComparisonController extends Controller
     {
         $comparison = $this->comparisonService->getComparisonData($request->user());
 
-        if (!$comparison) {
+        if (! $comparison) {
             return response()->json(['error' => 'No partner found'], 404);
         }
 
@@ -119,7 +119,7 @@ class SavingsComparisonController extends Controller
     {
         $comparison = $this->comparisonService->getComparisonData($request->user());
 
-        if (!$comparison) {
+        if (! $comparison) {
             return response()->json(['error' => 'No partner found'], 404);
         }
 

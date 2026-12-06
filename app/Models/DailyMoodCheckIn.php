@@ -128,7 +128,7 @@ class DailyMoodCheckIn extends Model
      */
     public function getMoodLabelAttribute(): string
     {
-        return match($this->mood) {
+        return match ($this->mood) {
             'happy' => 'Senang',
             'sad' => 'Sedih',
             'angry' => 'Marah',

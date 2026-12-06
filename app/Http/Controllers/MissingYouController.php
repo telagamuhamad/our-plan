@@ -23,7 +23,7 @@ class MissingYouController extends Controller
         $user = Auth::user();
         $couple = $user?->couple;
 
-        if (!$couple || !$couple->isActive()) {
+        if (! $couple || ! $couple->isActive()) {
             return redirect()->route('dashboard')
                 ->with('error', 'Anda belum memiliki pasangan aktif');
         }
@@ -54,7 +54,7 @@ class MissingYouController extends Controller
         $user = Auth::user();
 
         // Check rate limit
-        if (!$this->service->canSendMissingYou($user)) {
+        if (! $this->service->canSendMissingYou($user)) {
             return back()
                 ->with('error', 'Tunggu sebentar sebelum mengirim lagi. Rate limit: 3x per jam');
         }
@@ -64,7 +64,7 @@ class MissingYouController extends Controller
 
             return back()->with('success', 'Missing You berhasil dikirim! 💕');
         } catch (\Exception $e) {
-            return back()->with('error', 'Gagal mengirim: ' . $e->getMessage());
+            return back()->with('error', 'Gagal mengirim: '.$e->getMessage());
         }
     }
 
@@ -75,7 +75,7 @@ class MissingYouController extends Controller
     {
         $user = Auth::user();
 
-        if (!$user->couple || !$user->couple->isActive()) {
+        if (! $user->couple || ! $user->couple->isActive()) {
             return response()->json([
                 'success' => false,
                 'message' => 'Anda belum memiliki pasangan aktif',

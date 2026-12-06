@@ -4,10 +4,8 @@ namespace App\Services;
 
 use App\Models\Saving;
 use App\Models\SavingTransaction;
-use App\Models\SavingCategory;
 use App\Models\User;
 use Carbon\Carbon;
-use Illuminate\Support\Facades\DB;
 
 class SavingsAnalyticsService
 {
@@ -51,8 +49,8 @@ class SavingsAnalyticsService
                     // Get savings from both users in the couple, plus shared savings (user_id is NULL)
                     $query->where(function ($q) use ($user, $partner) {
                         $q->where('user_id', $user->id)
-                          ->orWhere('user_id', $partner->id)
-                          ->orWhereNull('user_id');
+                            ->orWhere('user_id', $partner->id)
+                            ->orWhereNull('user_id');
                     });
                 }
             }
@@ -60,7 +58,7 @@ class SavingsAnalyticsService
             // Get user's own savings plus shared savings (user_id is NULL)
             $query->where(function ($q) use ($user) {
                 $q->where('user_id', $user->id)
-                  ->orWhereNull('user_id');
+                    ->orWhereNull('user_id');
             });
         }
 
@@ -103,10 +101,11 @@ class SavingsAnalyticsService
      */
     protected function getByCategory($savings)
     {
-        return $savings->filter(fn($s) => $s->category_id)
+        return $savings->filter(fn ($s) => $s->category_id)
             ->groupBy('category_id')
             ->map(function ($group) {
                 $category = $group->first()->category;
+
                 return [
                     'category' => [
                         'id' => $category->id,
@@ -213,7 +212,7 @@ class SavingsAnalyticsService
 
             return [
                 'month' => $month,
-                'month_formatted' => Carbon::parse($month . '-01')->format('M Y'),
+                'month_formatted' => Carbon::parse($month.'-01')->format('M Y'),
                 'deposit_count' => $deposits->count(),
                 'deposit_total' => $deposits->sum('amount'),
                 'withdrawal_count' => $withdrawals->count(),
@@ -222,10 +221,10 @@ class SavingsAnalyticsService
                 'transaction_count' => $group->count(),
             ];
         })
-        ->sortByDesc('month')
-        ->slice(-12)
-        ->sortBy('month')
-        ->values();
+            ->sortByDesc('month')
+            ->slice(-12)
+            ->sortBy('month')
+            ->values();
     }
 
     /**
@@ -236,7 +235,7 @@ class SavingsAnalyticsService
         $savings = $this->getUserSavings($user);
         $savingIds = $savings->pluck('id');
 
-        $startDate = match($period) {
+        $startDate = match ($period) {
             '1month' => Carbon::now()->subMonth(),
             '3months' => Carbon::now()->subMonths(3),
             '6months' => Carbon::now()->subMonths(6),
@@ -280,7 +279,7 @@ class SavingsAnalyticsService
 
         $totalAmount = $savings->sum('current_amount');
 
-        return $savings->filter(fn($s) => $s->category_id)
+        return $savings->filter(fn ($s) => $s->category_id)
             ->groupBy('category_id')
             ->map(function ($group) use ($totalAmount) {
                 $category = $group->first()->category;
@@ -340,7 +339,7 @@ class SavingsAnalyticsService
      */
     protected function applyPeriodFilter($query, $period)
     {
-        return match($period) {
+        return match ($period) {
             'today' => $query->whereDate('created_at', '>=', Carbon::today()),
             'week' => $query->where('created_at', '>=', Carbon::now()->startOfWeek()),
             'month' => $query->where('created_at', '>=', Carbon::now()->startOfMonth()),
@@ -395,7 +394,7 @@ class SavingsAnalyticsService
      */
     protected function getPeriodStart($period, $previous = false)
     {
-        $date = match($period) {
+        $date = match ($period) {
             'today' => Carbon::today(),
             'week' => Carbon::now()->startOfWeek(),
             'month' => Carbon::now()->startOfMonth(),
@@ -405,7 +404,7 @@ class SavingsAnalyticsService
         };
 
         if ($previous) {
-            $date = match($period) {
+            $date = match ($period) {
                 'today' => $date->subDay(),
                 'week' => $date->subWeek(),
                 'month' => $date->subMonth(),

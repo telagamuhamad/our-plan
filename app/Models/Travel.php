@@ -20,8 +20,8 @@ class Travel extends Model
         'completed',
     ];
 
-    protected $appends =[
-        'formatted_visit_date'
+    protected $appends = [
+        'formatted_visit_date',
     ];
 
     public function meeting()
@@ -52,8 +52,8 @@ class Travel extends Model
 
     public function getFormattedVisitDateAttribute()
     {
-        return $this->visit_date 
-        ? Carbon::parse($this->visit_date)->format('j F Y') 
+        return $this->visit_date
+        ? Carbon::parse($this->visit_date)->format('j F Y')
         : '-';
     }
 }

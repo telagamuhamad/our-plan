@@ -24,7 +24,7 @@ class QuestionController extends Controller
         $user = Auth::user();
         $couple = $user?->couple;
 
-        if (!$couple || !$couple->isActive()) {
+        if (! $couple || ! $couple->isActive()) {
             return redirect()->route('dashboard')
                 ->with('error', 'Anda belum memiliki pasangan aktif');
         }
@@ -53,7 +53,7 @@ class QuestionController extends Controller
         $user = Auth::user();
         $couple = $user?->couple;
 
-        if (!$couple || !$couple->isActive()) {
+        if (! $couple || ! $couple->isActive()) {
             return back()->with('error', 'Anda belum memiliki pasangan aktif');
         }
 
@@ -63,7 +63,7 @@ class QuestionController extends Controller
 
             return back()->with('success', 'Jawaban berhasil disimpan! 🎉');
         } catch (\Exception $e) {
-            return back()->with('error', 'Gagal menyimpan jawaban: ' . $e->getMessage());
+            return back()->with('error', 'Gagal menyimpan jawaban: '.$e->getMessage());
         }
     }
 
@@ -90,7 +90,7 @@ class QuestionController extends Controller
 
             return back()->with('success', 'Jawaban berhasil diupdate! ✨');
         } catch (\Exception $e) {
-            return back()->with('error', 'Gagal mengupdate jawaban: ' . $e->getMessage());
+            return back()->with('error', 'Gagal mengupdate jawaban: '.$e->getMessage());
         }
     }
 
@@ -102,7 +102,7 @@ class QuestionController extends Controller
         $user = Auth::user();
         $couple = $user?->couple;
 
-        if (!$couple || !$couple->isActive()) {
+        if (! $couple || ! $couple->isActive()) {
             return response()->json([
                 'success' => false,
                 'message' => 'Anda belum memiliki pasangan aktif',
@@ -111,7 +111,7 @@ class QuestionController extends Controller
 
         $question = $this->service->getQuestionByDate($couple, $date);
 
-        if (!$question) {
+        if (! $question) {
             return response()->json([
                 'success' => false,
                 'message' => 'Pertanyaan tidak ditemukan',

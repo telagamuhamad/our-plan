@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Api;
 
-use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\TravelRequest;
 use App\Mail\TravelAssignedMail;
@@ -13,6 +12,7 @@ use App\Services\Api\TravelService;
 use App\Services\Api\UserService;
 use App\Services\TravelService as WebTravelService;
 use Exception;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -20,8 +20,11 @@ use Illuminate\Support\Facades\Mail;
 class TravelApiController extends Controller
 {
     protected $service;
+
     protected $meetingService;
+
     protected $userService;
+
     protected $webTravelService;
 
     public function __construct(TravelService $service, MeetingService $meetingService, UserService $userService, WebTravelService $webTravelService)
@@ -32,7 +35,7 @@ class TravelApiController extends Controller
         $this->webTravelService = $webTravelService;
     }
 
-    public function index(Request $request) 
+    public function index(Request $request)
     {
         $user = Auth::user();
         $searchTerms = [
@@ -45,7 +48,7 @@ class TravelApiController extends Controller
 
         return response()->json([
             'success' => true,
-            'travels' => $travels
+            'travels' => $travels,
         ], 200);
     }
 
@@ -61,7 +64,7 @@ class TravelApiController extends Controller
 
         return response()->json([
             'success' => true,
-            'travel' => $travel
+            'travel' => $travel,
         ], 200);
     }
 
@@ -82,15 +85,16 @@ class TravelApiController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Travel created successfully.'
+                'message' => 'Travel created successfully.',
             ], 200);
         } catch (Exception $e) {
             DB::rollBack();
             report($e);
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to create travel.',
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ], 400);
         }
     }
@@ -112,16 +116,17 @@ class TravelApiController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Travel updated successfully.'
+                'message' => 'Travel updated successfully.',
             ], 200);
 
         } catch (Exception $e) {
             DB::rollBack();
             report($e);
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to update travel.',
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
         }
     }
@@ -137,15 +142,16 @@ class TravelApiController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Travel deleted successfully.'
+                'message' => 'Travel deleted successfully.',
             ], 200);
         } catch (Exception $e) {
             DB::rollBack();
             report($e);
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to delete travel.',
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
         }
     }
@@ -164,10 +170,10 @@ class TravelApiController extends Controller
             DB::beginTransaction();
 
             $validateVisitDate = $this->service->validateVisitDate($visitDate, $meeting->start_date, $meeting->end_date);
-            if (!$validateVisitDate) {
+            if (! $validateVisitDate) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Visit Date harus dalam rentang tanggal Meeting.' 
+                    'message' => 'Visit Date harus dalam rentang tanggal Meeting.',
                 ], 400);
             }
             $this->service->assignToMeeting($meeting, $travel, $visitDate);
@@ -184,16 +190,17 @@ class TravelApiController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Travel Planner berhasil di-assign ke Meeting.'
+                'message' => 'Travel Planner berhasil di-assign ke Meeting.',
             ], 200);
-            
+
         } catch (Exception $e) {
             DB::rollBack();
             report($e);
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to assign Travel Planner to Meeting.',
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
         }
     }
@@ -217,15 +224,16 @@ class TravelApiController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Travel Planner berhasil dihapus dari Meeting.'
+                'message' => 'Travel Planner berhasil dihapus dari Meeting.',
             ], 200);
         } catch (Exception $e) {
             DB::rollBack();
             report($e);
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to remove Travel Planner from Meeting.',
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
         }
     }
@@ -250,15 +258,16 @@ class TravelApiController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Travel Planner berhasil diselesaikan.'
+                'message' => 'Travel Planner berhasil diselesaikan.',
             ], 200);
         } catch (Exception $e) {
             DB::rollBack();
             report($e);
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to complete Travel Planner.',
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
         }
     }
@@ -269,7 +278,7 @@ class TravelApiController extends Controller
 
         return response()->json([
             'success' => true,
-            'data' => $travels  
+            'data' => $travels,
         ], 200);
     }
 
@@ -288,10 +297,10 @@ class TravelApiController extends Controller
             DB::beginTransaction();
 
             $validateVisitDate = $this->service->validateVisitDate($visitDate, $travel->meeting->start_date, $travel->meeting->end_date);
-            if (!$validateVisitDate) {
+            if (! $validateVisitDate) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Visit Date harus dalam rentang tanggal Meeting.' 
+                    'message' => 'Visit Date harus dalam rentang tanggal Meeting.',
                 ], 400);
             }
 
@@ -301,17 +310,18 @@ class TravelApiController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Visit Date berhasil diubah.'
+                'message' => 'Visit Date berhasil diubah.',
             ], 200);
         } catch (Exception $e) {
             DB::rollBack();
             report($e);
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to update Visit Date.',
                 'reference' => $e->getMessage(),
                 'file' => $e->getFile(),
-                'line' => $e->getLine()
+                'line' => $e->getLine(),
             ], 400);
         }
     }
@@ -326,12 +336,12 @@ class TravelApiController extends Controller
 
             return response()->json([
                 'success' => true,
-                'data' => $analytics
+                'data' => $analytics,
             ]);
         } catch (Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => $e->getMessage()
+                'message' => $e->getMessage(),
             ], 500);
         }
     }

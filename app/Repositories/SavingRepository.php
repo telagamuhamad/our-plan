@@ -4,7 +4,8 @@ namespace App\Repositories;
 
 use App\Models\Saving;
 
-class SavingRepository{
+class SavingRepository
+{
     protected $model;
 
     public function __construct(Saving $saving)
@@ -30,12 +31,14 @@ class SavingRepository{
     public function update($id, array $payload)
     {
         $saving = $this->find($id);
+
         return $saving->update($payload);
     }
 
     public function delete($id)
     {
         $saving = $this->find($id);
+
         return $saving->delete();
     }
 }

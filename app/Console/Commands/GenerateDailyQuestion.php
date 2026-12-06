@@ -38,7 +38,7 @@ class GenerateDailyQuestion extends Command
         $force = $this->option('force');
 
         // Check if generator is configured
-        if (!$generator->isConfigured()) {
+        if (! $generator->isConfigured()) {
             $this->warn('AI API key is not configured. Using fallback static questions.');
             $provider = $generator->getProvider();
             $this->warn("Set {$provider}_API_KEY in your .env file to use AI-generated questions.");
@@ -61,7 +61,7 @@ class GenerateDailyQuestion extends Command
             }
         }
 
-        $this->info("Generating questions for " . count($dates) . " date(s)...");
+        $this->info('Generating questions for '.count($dates).' date(s)...');
         $this->newLine();
 
         foreach ($dates as $date) {
@@ -70,17 +70,18 @@ class GenerateDailyQuestion extends Command
 
             // Check if already exists
             $existing = DailyQuestionTemplate::getByDate($dateStr);
-            if ($existing && !$force) {
-                $this->line("  - Question already exists. Use --force to regenerate.");
+            if ($existing && ! $force) {
+                $this->line('  - Question already exists. Use --force to regenerate.');
                 $this->line("  - Current: <comment>{$existing->question}</comment>");
                 $skipped++;
+
                 continue;
             }
 
             // Delete existing if force
             if ($existing && $force) {
                 $existing->delete();
-                $this->line("  - Deleted existing question.");
+                $this->line('  - Deleted existing question.');
             }
 
             try {
@@ -107,14 +108,14 @@ class GenerateDailyQuestion extends Command
 
                 $generated++;
             } catch (\Exception $e) {
-                $this->error("  - Failed to generate question: " . $e->getMessage());
+                $this->error('  - Failed to generate question: '.$e->getMessage());
                 $failed++;
             }
         }
 
         // Summary
         $this->newLine();
-        $this->info("=== Summary ===");
+        $this->info('=== Summary ===');
         $this->line("Generated: <info>{$generated}</info>");
         $this->line("Skipped: <comment>{$skipped}</comment>");
         $this->line("Failed: <error>{$failed}</error>");

@@ -5,8 +5,8 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\TaskResource;
 use App\Services\TaskService;
-use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class TaskController extends Controller
 {
@@ -24,7 +24,7 @@ class TaskController extends Controller
     {
         $user = auth()->user();
 
-        if (!$user->couple) {
+        if (! $user->couple) {
             return response()->json([
                 'message' => 'Anda belum terhubung dengan pasangan.',
             ], 403);
@@ -55,7 +55,7 @@ class TaskController extends Controller
     {
         $user = auth()->user();
 
-        if (!$user->couple) {
+        if (! $user->couple) {
             return response()->json([
                 'message' => 'Anda belum terhubung dengan pasangan.',
             ], 403);
@@ -75,7 +75,7 @@ class TaskController extends Controller
     {
         $user = auth()->user();
 
-        if (!$user->couple) {
+        if (! $user->couple) {
             return response()->json([
                 'message' => 'Anda belum terhubung dengan pasangan.',
             ], 403);
@@ -95,7 +95,7 @@ class TaskController extends Controller
     {
         $user = auth()->user();
 
-        if (!$user->couple) {
+        if (! $user->couple) {
             return response()->json([
                 'message' => 'Anda belum terhubung dengan pasangan.',
             ], 403);
@@ -136,7 +136,7 @@ class TaskController extends Controller
     {
         $user = auth()->user();
 
-        if (!$user->couple) {
+        if (! $user->couple) {
             return response()->json([
                 'message' => 'Anda belum terhubung dengan pasangan.',
             ], 403);
@@ -145,7 +145,7 @@ class TaskController extends Controller
         try {
             $task = $this->taskService->getTask($id, $user->couple->id);
 
-            if (!$task) {
+            if (! $task) {
                 return response()->json([
                     'message' => 'Task tidak ditemukan.',
                 ], 404);
@@ -169,7 +169,7 @@ class TaskController extends Controller
     {
         $user = auth()->user();
 
-        if (!$user->couple) {
+        if (! $user->couple) {
             return response()->json([
                 'message' => 'Anda belum terhubung dengan pasangan.',
             ], 403);
@@ -187,7 +187,7 @@ class TaskController extends Controller
         try {
             $task = $this->taskService->getTask($id, $user->couple->id);
 
-            if (!$task) {
+            if (! $task) {
                 return response()->json([
                     'message' => 'Task tidak ditemukan.',
                 ], 404);
@@ -214,7 +214,7 @@ class TaskController extends Controller
     {
         $user = auth()->user();
 
-        if (!$user->couple) {
+        if (! $user->couple) {
             return response()->json([
                 'message' => 'Anda belum terhubung dengan pasangan.',
             ], 403);
@@ -223,7 +223,7 @@ class TaskController extends Controller
         try {
             $task = $this->taskService->getTask($id, $user->couple->id);
 
-            if (!$task) {
+            if (! $task) {
                 return response()->json([
                     'message' => 'Task tidak ditemukan.',
                 ], 404);
@@ -250,7 +250,7 @@ class TaskController extends Controller
     {
         $user = auth()->user();
 
-        if (!$user->couple) {
+        if (! $user->couple) {
             return response()->json([
                 'message' => 'Anda belum terhubung dengan pasangan.',
             ], 403);
@@ -259,7 +259,7 @@ class TaskController extends Controller
         try {
             $task = $this->taskService->getTask($id, $user->couple->id);
 
-            if (!$task) {
+            if (! $task) {
                 return response()->json([
                     'message' => 'Task tidak ditemukan.',
                 ], 404);
@@ -285,7 +285,7 @@ class TaskController extends Controller
     {
         $user = auth()->user();
 
-        if (!$user->couple) {
+        if (! $user->couple) {
             return response()->json([
                 'message' => 'Anda belum terhubung dengan pasangan.',
             ], 403);

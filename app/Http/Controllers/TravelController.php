@@ -18,7 +18,9 @@ use Illuminate\Support\Facades\Mail;
 class TravelController extends Controller
 {
     protected $service;
+
     protected $meetingService;
+
     protected $userService;
 
     public function __construct(TravelService $service, MeetingService $meetingService, UserService $userService)
@@ -28,7 +30,7 @@ class TravelController extends Controller
         $this->userService = $userService;
     }
 
-    public function index(Request $request) 
+    public function index(Request $request)
     {
         $user = Auth::user();
         $searchTerms = [
@@ -41,7 +43,7 @@ class TravelController extends Controller
 
         return view('travels.index', [
             'travels' => $travels,
-            'user' => $user
+            'user' => $user,
         ]);
     }
 
@@ -53,7 +55,7 @@ class TravelController extends Controller
         }
 
         return view('travels.show', [
-            'travel' => $travel
+            'travel' => $travel,
         ]);
     }
 
@@ -81,6 +83,7 @@ class TravelController extends Controller
         } catch (Exception $e) {
             DB::rollBack();
             report($e);
+
             return redirect()->route('travels.index')->with('error', 'Failed to create travel.');
         }
     }
@@ -93,7 +96,7 @@ class TravelController extends Controller
         }
 
         return view('travels.edit', [
-            'travel' => $travel
+            'travel' => $travel,
         ]);
     }
 
@@ -117,6 +120,7 @@ class TravelController extends Controller
         } catch (Exception $e) {
             DB::rollBack();
             report($e);
+
             return redirect()->route('travels.index')->with('error', 'Failed to update travel.');
         }
     }
@@ -134,6 +138,7 @@ class TravelController extends Controller
         } catch (Exception $e) {
             DB::rollBack();
             report($e);
+
             return redirect()->route('travels.index')->with('error', 'Failed to delete travel.');
         }
     }
@@ -164,10 +169,11 @@ class TravelController extends Controller
             // }
 
             return redirect()->back()->with('success', 'Travel Planner berhasil di-assign ke Meeting.');
-            
+
         } catch (Exception $e) {
             DB::rollBack();
             report($e);
+
             // return redirect()->back()->with('error', 'Failed to assign Travel Planner to Meeting.');
             return redirect()->back()->with('error', $e->getMessage());
         }
@@ -194,6 +200,7 @@ class TravelController extends Controller
         } catch (Exception $e) {
             DB::rollBack();
             report($e);
+
             return redirect()->back()->with('error', 'Failed to remove Travel Planner from Meeting.');
         }
     }
@@ -220,6 +227,7 @@ class TravelController extends Controller
         } catch (Exception $e) {
             DB::rollBack();
             report($e);
+
             return redirect()->back()->with('error', 'Failed to complete Travel Planner.');
         }
     }

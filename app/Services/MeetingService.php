@@ -6,7 +6,8 @@ use App\Repositories\MeetingRepository;
 use Exception;
 use Illuminate\Support\Facades\Auth;
 
-class MeetingService {
+class MeetingService
+{
     protected $repository;
 
     public function __construct(MeetingRepository $repository)

@@ -1,10 +1,9 @@
 <?php
 
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\Controller;
 use App\Http\Controllers\CoupleController;
-use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DailyMoodController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\GoalController;
 use App\Http\Controllers\MeetingAnalyticsController;
 use App\Http\Controllers\MeetingController;
@@ -13,9 +12,9 @@ use App\Http\Controllers\MissingYouController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\QuestionController;
-use App\Http\Controllers\SavingController;
-use App\Http\Controllers\SavingCategoryController;
 use App\Http\Controllers\RecurringSavingController;
+use App\Http\Controllers\SavingCategoryController;
+use App\Http\Controllers\SavingController;
 use App\Http\Controllers\SavingsAnalyticsController;
 use App\Http\Controllers\SavingsComparisonController;
 use App\Http\Controllers\SavingTransactionController;

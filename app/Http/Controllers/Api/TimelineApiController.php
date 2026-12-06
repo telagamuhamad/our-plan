@@ -12,13 +12,12 @@ use App\Services\Api\TimelineService;
 use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 
 class TimelineApiController extends Controller
 {
-    protected \App\Services\Api\TimelineService $service;
+    protected TimelineService $service;
 
-    public function __construct(\App\Services\Api\TimelineService $service)
+    public function __construct(TimelineService $service)
     {
         $this->service = $service;
     }

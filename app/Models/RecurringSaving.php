@@ -61,12 +61,12 @@ class RecurringSaving extends Model
 
     public function getFormattedAmountAttribute()
     {
-        return 'Rp ' . number_format($this->amount, 0, ',', '.');
+        return 'Rp '.number_format($this->amount, 0, ',', '.');
     }
 
     public function getFormattedFrequencyAttribute()
     {
-        return match($this->frequency) {
+        return match ($this->frequency) {
             'daily' => 'Harian',
             'weekly' => 'Mingguan',
             'biweekly' => 'Dua Mingguan',
@@ -82,7 +82,7 @@ class RecurringSaving extends Model
 
     public function getIsDueAttribute()
     {
-        if (!$this->is_active || $this->is_paused) {
+        if (! $this->is_active || $this->is_paused) {
             return false;
         }
 
@@ -100,8 +100,12 @@ class RecurringSaving extends Model
             $end = Carbon::parse($this->end_date);
             $now = Carbon::now();
 
-            if ($now->gte($end)) return 100;
-            if ($now->lte($start)) return 0;
+            if ($now->gte($end)) {
+                return 100;
+            }
+            if ($now->lte($start)) {
+                return 0;
+            }
 
             $total = (int) $end->diffInDays($start, true);
             $elapsed = (int) $now->diffInDays($start, true);
@@ -128,7 +132,7 @@ class RecurringSaving extends Model
             ->whereDate('next_run_date', '<=', Carbon::today()->toDateString())
             ->where(function ($q) {
                 $q->whereNull('end_date')
-                  ->orWhere('end_date', '>=', Carbon::today()->toDateString());
+                    ->orWhere('end_date', '>=', Carbon::today()->toDateString());
             });
     }
 
@@ -136,7 +140,7 @@ class RecurringSaving extends Model
     {
         $currentDate = $this->last_run_date ? Carbon::parse($this->last_run_date) : Carbon::parse($this->start_date);
 
-        return match($this->frequency) {
+        return match ($this->frequency) {
             'daily' => $currentDate->addDay(),
             'weekly' => $currentDate->addWeek(),
             'biweekly' => $currentDate->addWeeks(2),
@@ -164,6 +168,7 @@ class RecurringSaving extends Model
     public function skip(): bool
     {
         $nextRun = $this->calculateNextRunDate();
+
         return $this->update([
             'next_run_date' => $nextRun,
             'skip_count' => $this->skip_count + 1,

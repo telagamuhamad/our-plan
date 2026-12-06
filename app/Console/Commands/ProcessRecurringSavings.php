@@ -34,6 +34,7 @@ class ProcessRecurringSavings extends Command
 
         if ($dueRecurrings->isEmpty()) {
             $this->info('No recurring savings due for processing.');
+
             return Command::SUCCESS;
         }
 

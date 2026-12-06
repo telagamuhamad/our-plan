@@ -27,7 +27,7 @@ class QuestionController extends Controller
         $user = Auth::user();
         $couple = $user?->couple;
 
-        if (!$couple || !$couple->isActive()) {
+        if (! $couple || ! $couple->isActive()) {
             return response()->json([
                 'success' => false,
                 'message' => 'Anda belum memiliki pasangan aktif',
@@ -54,7 +54,7 @@ class QuestionController extends Controller
         $user = Auth::user();
         $couple = $user?->couple;
 
-        if (!$couple || !$couple->isActive()) {
+        if (! $couple || ! $couple->isActive()) {
             return response()->json([
                 'success' => false,
                 'message' => 'Anda belum memiliki pasangan aktif',
@@ -124,7 +124,7 @@ class QuestionController extends Controller
         $user = Auth::user();
         $couple = $user?->couple;
 
-        if (!$couple || !$couple->isActive()) {
+        if (! $couple || ! $couple->isActive()) {
             return response()->json([
                 'success' => false,
                 'message' => 'Anda belum memiliki pasangan aktif',
@@ -148,7 +148,7 @@ class QuestionController extends Controller
         $user = Auth::user();
         $couple = $user?->couple;
 
-        if (!$couple || !$couple->isActive()) {
+        if (! $couple || ! $couple->isActive()) {
             return response()->json([
                 'success' => false,
                 'message' => 'Anda belum memiliki pasangan aktif',
@@ -171,7 +171,7 @@ class QuestionController extends Controller
         $user = Auth::user();
         $couple = $user?->couple;
 
-        if (!$couple || !$couple->isActive()) {
+        if (! $couple || ! $couple->isActive()) {
             return response()->json([
                 'success' => false,
                 'message' => 'Anda belum memiliki pasangan aktif',
@@ -180,7 +180,7 @@ class QuestionController extends Controller
 
         $question = $this->service->getQuestionByDate($couple, $date);
 
-        if (!$question) {
+        if (! $question) {
             return response()->json([
                 'success' => false,
                 'message' => 'Pertanyaan tidak ditemukan untuk tanggal tersebut',

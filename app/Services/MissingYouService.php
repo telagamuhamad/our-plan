@@ -6,6 +6,7 @@ use App\Models\Couple;
 use App\Models\Notification;
 use App\Models\User;
 use Exception;
+use Illuminate\Database\Eloquent\Collection;
 
 class MissingYouService
 {
@@ -18,13 +19,13 @@ class MissingYouService
     {
         $couple = $user->couple;
 
-        if (!$couple || !$couple->isActive()) {
+        if (! $couple || ! $couple->isActive()) {
             throw new Exception('Anda belum memiliki pasangan aktif');
         }
 
         $partner = $couple->getPartner($user);
 
-        if (!$partner) {
+        if (! $partner) {
             throw new Exception('Pasangan tidak ditemukan');
         }
 
@@ -88,7 +89,7 @@ class MissingYouService
             ->orderBy('created_at')
             ->first();
 
-        if (!$oldestRecent) {
+        if (! $oldestRecent) {
             return null;
         }
 
@@ -101,7 +102,7 @@ class MissingYouService
     /**
      * Get "Missing You" history between couple.
      */
-    public function getMissingYouHistory(Couple $couple, int $limit = 20): \Illuminate\Database\Eloquent\Collection
+    public function getMissingYouHistory(Couple $couple, int $limit = 20): Collection
     {
         return Notification::where('couple_id', $couple->id)
             ->where('type', 'missing_you')

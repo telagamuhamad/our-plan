@@ -65,7 +65,7 @@ class GoalService
             ]);
 
             // Add tasks if provided
-            if (!empty($data['tasks'])) {
+            if (! empty($data['tasks'])) {
                 foreach ($data['tasks'] as $taskData) {
                     $goal->tasks()->create([
                         'couple_id' => $coupleId,
@@ -81,6 +81,7 @@ class GoalService
             }
 
             DB::commit();
+
             return $goal->fresh();
         } catch (Exception $e) {
             DB::rollBack();
@@ -97,7 +98,7 @@ class GoalService
         try {
             $goal = CoupleGoal::find($goalId);
 
-            if (!$goal) {
+            if (! $goal) {
                 return null;
             }
 
@@ -110,11 +111,12 @@ class GoalService
             ]);
 
             // Update completion timestamp
-            if (isset($data['status']) && $data['status'] === 'completed' && !$goal->completed_at) {
+            if (isset($data['status']) && $data['status'] === 'completed' && ! $goal->completed_at) {
                 $goal->update(['completed_at' => now()]);
             }
 
             DB::commit();
+
             return $goal->fresh();
         } catch (Exception $e) {
             DB::rollBack();
@@ -129,7 +131,7 @@ class GoalService
     {
         $goal = CoupleGoal::find($goalId);
 
-        if (!$goal) {
+        if (! $goal) {
             return false;
         }
 

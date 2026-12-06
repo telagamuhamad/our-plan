@@ -16,7 +16,7 @@ class NotificationController extends Controller
         try {
             $user = Auth::user();
 
-            if (!$user->couple_id) {
+            if (! $user->couple_id) {
                 return back()->with('error', 'Anda harus terhubung dengan pasangan untuk melihat notifikasi.');
             }
 

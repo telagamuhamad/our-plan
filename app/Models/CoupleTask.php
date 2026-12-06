@@ -70,7 +70,7 @@ class CoupleTask extends Model
      */
     public function isOverdue(): bool
     {
-        return $this->due_date && $this->due_date->isPast() && !$this->is_completed;
+        return $this->due_date && $this->due_date->isPast() && ! $this->is_completed;
     }
 
     /**
@@ -81,7 +81,7 @@ class CoupleTask extends Model
         return $this->due_date &&
                (int) $this->due_date->diffInDays(now(), true) <= 3 &&
                $this->due_date->isFuture() &&
-               !$this->is_completed;
+               ! $this->is_completed;
     }
 
     /**
@@ -215,7 +215,7 @@ class CoupleTask extends Model
     {
         return $query->where(function ($q) use ($user) {
             $couple = $user->couple;
-            if (!$couple) {
+            if (! $couple) {
                 return;
             }
 

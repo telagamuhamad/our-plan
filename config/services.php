@@ -39,7 +39,7 @@ return [
     'question_generator' => [
         'provider' => env('QUESTION_GENERATOR_PROVIDER', 'groq'), // zai, groq, gemini, openai
         'model' => env('QUESTION_GENERATOR_MODEL'),
-        'groq_api_key' => env('GROQ_API_KEY')
+        'groq_api_key' => env('GROQ_API_KEY'),
     ],
 
 ];

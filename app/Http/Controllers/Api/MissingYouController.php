@@ -26,7 +26,7 @@ class MissingYouController extends Controller
         $user = Auth::user();
         $couple = $user?->couple;
 
-        if (!$couple || !$couple->isActive()) {
+        if (! $couple || ! $couple->isActive()) {
             return response()->json([
                 'success' => false,
                 'message' => 'Anda belum memiliki pasangan aktif',
@@ -50,7 +50,7 @@ class MissingYouController extends Controller
         $user = Auth::user();
 
         // Check rate limit
-        if (!$this->service->canSendMissingYou($user)) {
+        if (! $this->service->canSendMissingYou($user)) {
             $secondsRemaining = $this->service->getTimeUntilNextAvailable($user);
             $minutesRemaining = ceil($secondsRemaining / 60);
 
@@ -105,7 +105,7 @@ class MissingYouController extends Controller
                 'remaining_quota' => $remainingQuota,
                 'max_quota' => 3,
                 'seconds_remaining' => $secondsRemaining,
-                'quota_resets_in' => $secondsRemaining ? ceil($secondsRemaining / 60) . ' minutes' : '0 minutes',
+                'quota_resets_in' => $secondsRemaining ? ceil($secondsRemaining / 60).' minutes' : '0 minutes',
             ],
         ]);
     }

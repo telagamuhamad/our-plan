@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CoupleGoal;
 use App\Services\GoalService;
 use App\Services\TaskService;
 use Illuminate\Http\Request;
@@ -10,6 +11,7 @@ use Illuminate\View\View;
 class GoalController extends Controller
 {
     protected GoalService $goalService;
+
     protected TaskService $taskService;
 
     public function __construct(GoalService $goalService, TaskService $taskService)
@@ -25,7 +27,7 @@ class GoalController extends Controller
     {
         $user = auth()->user();
 
-        if (!$user->couple) {
+        if (! $user->couple) {
             return view('goals.no-couple');
         }
 
@@ -40,8 +42,8 @@ class GoalController extends Controller
         );
 
         $stats = $this->goalService->getStats($user->couple->id);
-        $categories = \App\Models\CoupleGoal::getCategories();
-        $statuses = \App\Models\CoupleGoal::getStatuses();
+        $categories = CoupleGoal::getCategories();
+        $statuses = CoupleGoal::getStatuses();
 
         return view('goals.index', compact('goals', 'stats', 'categories', 'statuses'));
     }
@@ -53,11 +55,11 @@ class GoalController extends Controller
     {
         $user = auth()->user();
 
-        if (!$user->couple) {
+        if (! $user->couple) {
             return view('goals.no-couple');
         }
 
-        $categories = \App\Models\CoupleGoal::getCategories();
+        $categories = CoupleGoal::getCategories();
 
         return view('goals.create', compact('categories'));
     }
@@ -69,7 +71,7 @@ class GoalController extends Controller
     {
         $user = auth()->user();
 
-        if (!$user->couple) {
+        if (! $user->couple) {
             return redirect()->back()->with('error', 'Anda belum terhubung dengan pasangan.');
         }
 
@@ -91,7 +93,7 @@ class GoalController extends Controller
 
             return redirect()->route('goals.index')->with('success', 'Goal berhasil dibuat.');
         } catch (\Exception $e) {
-            return redirect()->back()->withInput()->with('error', 'Gagal membuat goal: ' . $e->getMessage());
+            return redirect()->back()->withInput()->with('error', 'Gagal membuat goal: '.$e->getMessage());
         }
     }
 
@@ -102,13 +104,13 @@ class GoalController extends Controller
     {
         $user = auth()->user();
 
-        if (!$user->couple) {
+        if (! $user->couple) {
             return view('goals.no-couple');
         }
 
         $goal = $this->goalService->getGoal($id, $user->couple->id);
 
-        if (!$goal) {
+        if (! $goal) {
             abort(404, 'Goal tidak ditemukan.');
         }
 
@@ -124,18 +126,18 @@ class GoalController extends Controller
     {
         $user = auth()->user();
 
-        if (!$user->couple) {
+        if (! $user->couple) {
             return view('goals.no-couple');
         }
 
         $goal = $this->goalService->getGoal($id, $user->couple->id);
 
-        if (!$goal) {
+        if (! $goal) {
             abort(404, 'Goal tidak ditemukan.');
         }
 
-        $categories = \App\Models\CoupleGoal::getCategories();
-        $statuses = \App\Models\CoupleGoal::getStatuses();
+        $categories = CoupleGoal::getCategories();
+        $statuses = CoupleGoal::getStatuses();
 
         return view('goals.edit', compact('goal', 'categories', 'statuses'));
     }
@@ -147,7 +149,7 @@ class GoalController extends Controller
     {
         $user = auth()->user();
 
-        if (!$user->couple) {
+        if (! $user->couple) {
             return redirect()->back()->with('error', 'Anda belum terhubung dengan pasangan.');
         }
 
@@ -162,7 +164,7 @@ class GoalController extends Controller
         try {
             $goal = $this->goalService->getGoal($id, $user->couple->id);
 
-            if (!$goal) {
+            if (! $goal) {
                 return redirect()->back()->with('error', 'Goal tidak ditemukan.');
             }
 
@@ -170,7 +172,7 @@ class GoalController extends Controller
 
             return redirect()->route('goals.show', $id)->with('success', 'Goal berhasil diupdate.');
         } catch (\Exception $e) {
-            return redirect()->back()->withInput()->with('error', 'Gagal mengupdate goal: ' . $e->getMessage());
+            return redirect()->back()->withInput()->with('error', 'Gagal mengupdate goal: '.$e->getMessage());
         }
     }
 
@@ -181,14 +183,14 @@ class GoalController extends Controller
     {
         $user = auth()->user();
 
-        if (!$user->couple) {
+        if (! $user->couple) {
             return redirect()->back()->with('error', 'Anda belum terhubung dengan pasangan.');
         }
 
         try {
             $goal = $this->goalService->getGoal($id, $user->couple->id);
 
-            if (!$goal) {
+            if (! $goal) {
                 return redirect()->back()->with('error', 'Goal tidak ditemukan.');
             }
 
@@ -196,7 +198,7 @@ class GoalController extends Controller
 
             return redirect()->route('goals.index')->with('success', 'Goal berhasil dihapus.');
         } catch (\Exception $e) {
-            return redirect()->back()->with('error', 'Gagal menghapus goal: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Gagal menghapus goal: '.$e->getMessage());
         }
     }
 
@@ -207,7 +209,7 @@ class GoalController extends Controller
     {
         $user = auth()->user();
 
-        if (!$user->couple) {
+        if (! $user->couple) {
             return response()->json([
                 'message' => 'Anda belum terhubung dengan pasangan.',
             ], 403);
@@ -225,14 +227,14 @@ class GoalController extends Controller
     {
         $user = auth()->user();
 
-        if (!$user->couple) {
+        if (! $user->couple) {
             return redirect()->back()->with('error', 'Anda belum terhubung dengan pasangan.');
         }
 
         try {
             $goal = $this->goalService->getGoal($id, $user->couple->id);
 
-            if (!$goal) {
+            if (! $goal) {
                 return redirect()->back()->with('error', 'Goal tidak ditemukan.');
             }
 
@@ -240,7 +242,7 @@ class GoalController extends Controller
 
             return redirect()->route('goals.show', $id)->with('success', 'Goal berhasil diselesaikan.');
         } catch (\Exception $e) {
-            return redirect()->back()->with('error', 'Gagal menyelesaikan goal: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Gagal menyelesaikan goal: '.$e->getMessage());
         }
     }
 
@@ -251,14 +253,14 @@ class GoalController extends Controller
     {
         $user = auth()->user();
 
-        if (!$user->couple) {
+        if (! $user->couple) {
             return redirect()->back()->with('error', 'Anda belum terhubung dengan pasangan.');
         }
 
         try {
             $goal = $this->goalService->getGoal($id, $user->couple->id);
 
-            if (!$goal) {
+            if (! $goal) {
                 return redirect()->back()->with('error', 'Goal tidak ditemukan.');
             }
 
@@ -266,7 +268,7 @@ class GoalController extends Controller
 
             return redirect()->route('goals.show', $id)->with('success', 'Goal status diubah menjadi in progress.');
         } catch (\Exception $e) {
-            return redirect()->back()->with('error', 'Gagal mengupdate status goal: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Gagal mengupdate status goal: '.$e->getMessage());
         }
     }
 }

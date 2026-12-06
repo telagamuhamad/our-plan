@@ -21,7 +21,7 @@ class MeetingAnalyticsController extends Controller
         $analytics = $this->meetingService->getAnalytics();
 
         return view('meetings.analytics', [
-            'analytics' => $analytics
+            'analytics' => $analytics,
         ]);
     }
 
@@ -34,7 +34,7 @@ class MeetingAnalyticsController extends Controller
 
         return response()->json([
             'success' => true,
-            'data' => $analytics
+            'data' => $analytics,
         ]);
     }
 }

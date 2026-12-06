@@ -27,7 +27,7 @@ class DailyMoodService
     public function checkIn(User $user, string $mood, ?string $note = null): DailyMoodCheckIn
     {
         $couple = $user->couple;
-        if (!$couple || !$couple->isActive()) {
+        if (! $couple || ! $couple->isActive()) {
             throw new Exception('Anda belum memiliki pasangan aktif');
         }
 
@@ -39,11 +39,12 @@ class DailyMoodService
             $moodCheckIn = $this->repository->createOrUpdate($couple, $user, $mood, $note, $existing);
 
             // Create notification for partner only on new check-in (not update)
-            if (!$isUpdate) {
+            if (! $isUpdate) {
                 $this->notifyPartner($couple, $user, $moodCheckIn);
             }
 
             DB::commit();
+
             return $moodCheckIn;
         } catch (Exception $e) {
             DB::rollBack();
@@ -80,7 +81,7 @@ class DailyMoodService
      */
     public function updateMood(DailyMoodCheckIn $mood, string $newMood, ?string $note = null): DailyMoodCheckIn
     {
-        if (!$mood->canUpdate()) {
+        if (! $mood->canUpdate()) {
             throw new Exception('Hanya bisa mengupdate mood hari ini');
         }
 
@@ -154,7 +155,7 @@ class DailyMoodService
     protected function notifyPartner(Couple $couple, User $user, DailyMoodCheckIn $mood): void
     {
         $partner = $couple->getPartner($user);
-        if (!$partner) {
+        if (! $partner) {
             return;
         }
 
@@ -179,7 +180,7 @@ class DailyMoodService
     protected function notifyPartnerUpdate(Couple $couple, User $user, DailyMoodCheckIn $mood): void
     {
         $partner = $couple->getPartner($user);
-        if (!$partner) {
+        if (! $partner) {
             return;
         }
 

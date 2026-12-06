@@ -2,16 +2,17 @@
 
 namespace App\Services\Api;
 
-use App\Mail\SavingTransactionMail;
 use App\Repositories\SavingRepository;
 use App\Repositories\SavingTransactionRepository;
 use App\Repositories\UserRepository;
 use Exception;
-use Illuminate\Support\Facades\Mail;
 
-class SavingTransactionService{
+class SavingTransactionService
+{
     protected $repository;
+
     protected $savingRepository;
+
     protected $userRepository;
 
     public function __construct(SavingTransactionRepository $repository, SavingRepository $savingRepository, UserRepository $userRepository)
@@ -46,6 +47,4 @@ class SavingTransactionService{
             $saving->decrement('current_amount', $payload['amount']);
         }
     }
-
-
 }

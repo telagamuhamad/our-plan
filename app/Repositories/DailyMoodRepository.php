@@ -5,7 +5,6 @@ namespace App\Repositories;
 use App\Models\Couple;
 use App\Models\DailyMoodCheckIn;
 use App\Models\User;
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 
 class DailyMoodRepository
@@ -51,6 +50,7 @@ class DailyMoodRepository
 
         if ($existing) {
             $existing->update(array_merge($data, ['is_updated' => true]));
+
             return $existing->fresh();
         }
 

@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\DB;
 class TravelJournalController extends Controller
 {
     protected $service;
+
     protected $travelService;
 
     public function __construct(TravelJournalService $service, TravelService $travelService)
@@ -29,7 +30,7 @@ class TravelJournalController extends Controller
 
         return view('journals.index', [
             'journals' => $journals,
-            'search' => $search
+            'search' => $search,
         ]);
     }
 
@@ -41,7 +42,7 @@ class TravelJournalController extends Controller
         $journal = $this->service->find($journalId);
 
         return view('journals.show', [
-            'journal' => $journal
+            'journal' => $journal,
         ]);
     }
 
@@ -53,7 +54,7 @@ class TravelJournalController extends Controller
         $travels = $this->travelService->getAllTravels([]);
 
         return view('journals.create', [
-            'travels' => $travels
+            'travels' => $travels,
         ]);
     }
 
@@ -103,7 +104,7 @@ class TravelJournalController extends Controller
 
         return view('journals.edit', [
             'journal' => $journal,
-            'travels' => $travels
+            'travels' => $travels,
         ]);
     }
 
@@ -181,7 +182,7 @@ class TravelJournalController extends Controller
 
         return view('journals.by-travel', [
             'travel' => $travel,
-            'journals' => $journals
+            'journals' => $journals,
         ]);
     }
 }

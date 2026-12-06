@@ -7,6 +7,7 @@ use App\Models\DailyQuestion;
 use App\Models\DailyQuestionTemplate;
 use App\Models\User;
 use Exception;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
 class QuestionService
@@ -22,7 +23,7 @@ class QuestionService
             ->where('question_date', $today)
             ->first();
 
-        if (!$question) {
+        if (! $question) {
             // Get question from daily template (AI-generated or fallback)
             $template = DailyQuestionTemplate::getOrCreateForDate($today);
 
@@ -46,13 +47,13 @@ class QuestionService
             throw new Exception('Unauthorized access to question');
         }
 
-        if (!in_array($mode, [DailyQuestion::ANSWER_MODE_APP, DailyQuestion::ANSWER_MODE_CALL])) {
+        if (! in_array($mode, [DailyQuestion::ANSWER_MODE_APP, DailyQuestion::ANSWER_MODE_CALL])) {
             throw new Exception('Invalid answer mode');
         }
 
         $success = $question->setAnswerModeForUser($user, $mode);
 
-        if (!$success) {
+        if (! $success) {
             throw new Exception('Failed to set answer mode');
         }
 
@@ -98,6 +99,7 @@ class QuestionService
             }
 
             DB::commit();
+
             return $question->fresh();
         } catch (Exception $e) {
             DB::rollBack();
@@ -119,7 +121,7 @@ class QuestionService
             throw new Exception('Kamu memilih untuk menjawab saat call. Ubah mode dulu jika ingin jawab sekarang.');
         }
 
-        if (!$question->hasUserAnswered($user)) {
+        if (! $question->hasUserAnswered($user)) {
             throw new Exception('Belum ada jawaban untuk diupdate');
         }
 
@@ -143,7 +145,7 @@ class QuestionService
     /**
      * Get question history for a couple.
      */
-    public function getHistory(Couple $couple, int $limit = 30): \Illuminate\Database\Eloquent\Collection
+    public function getHistory(Couple $couple, int $limit = 30): Collection
     {
         return DailyQuestion::where('couple_id', $couple->id)
             ->with('answererOne', 'answererTwo')
@@ -193,7 +195,7 @@ class QuestionService
     public function hasAnsweredToday(User $user): bool
     {
         $couple = $user->couple;
-        if (!$couple || !$couple->isActive()) {
+        if (! $couple || ! $couple->isActive()) {
             return false;
         }
 
@@ -202,7 +204,7 @@ class QuestionService
             ->where('question_date', $today)
             ->first();
 
-        if (!$question) {
+        if (! $question) {
             return false;
         }
 
@@ -215,7 +217,7 @@ class QuestionService
     public function getQuestionDataForApi(DailyQuestion $question, User $user): array
     {
         $couple = $user->couple;
-        if (!$couple) {
+        if (! $couple) {
             throw new Exception('User not part of a couple');
         }
 

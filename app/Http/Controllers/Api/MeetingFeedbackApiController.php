@@ -26,7 +26,7 @@ class MeetingFeedbackApiController extends Controller
 
         return response()->json([
             'success' => true,
-            'data' => $data
+            'data' => $data,
         ], 200);
     }
 
@@ -53,14 +53,14 @@ class MeetingFeedbackApiController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => 'Feedback berhasil dikirim!',
-                'data' => $feedback->load('user')
+                'data' => $feedback->load('user'),
             ], 201);
         } catch (Exception $e) {
             DB::rollBack();
 
             return response()->json([
                 'success' => false,
-                'message' => $e->getMessage()
+                'message' => $e->getMessage(),
             ], 400);
         }
     }
@@ -88,14 +88,14 @@ class MeetingFeedbackApiController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => 'Feedback berhasil diupdate!',
-                'data' => $feedback->load('user')
+                'data' => $feedback->load('user'),
             ], 200);
         } catch (Exception $e) {
             DB::rollBack();
 
             return response()->json([
                 'success' => false,
-                'message' => $e->getMessage()
+                'message' => $e->getMessage(),
             ], 400);
         }
     }
@@ -114,14 +114,14 @@ class MeetingFeedbackApiController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Feedback berhasil dihapus!'
+                'message' => 'Feedback berhasil dihapus!',
             ], 200);
         } catch (Exception $e) {
             DB::rollBack();
 
             return response()->json([
                 'success' => false,
-                'message' => $e->getMessage()
+                'message' => $e->getMessage(),
             ], 400);
         }
     }
@@ -137,7 +137,7 @@ class MeetingFeedbackApiController extends Controller
             'success' => true,
             'data' => [
                 'can_give_feedback' => $canGive,
-            ]
+            ],
         ], 200);
     }
 }

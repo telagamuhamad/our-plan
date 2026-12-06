@@ -20,13 +20,13 @@ class Meeting extends Model
         'is_rest_place_ready',
         'note',
         'start_date',
-        'end_date'
+        'end_date',
     ];
 
     protected $appends = [
         'formatted_start_date',
         'formatted_end_date',
-        'average_rating'
+        'average_rating',
     ];
 
     public function user()

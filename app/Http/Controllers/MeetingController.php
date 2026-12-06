@@ -13,13 +13,14 @@ use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 
 class MeetingController extends Controller
 {
     protected $service;
+
     protected $travelService;
+
     protected $userService;
 
     public function __construct(MeetingService $service, TravelService $travelService, UserService $userService)
@@ -28,6 +29,7 @@ class MeetingController extends Controller
         $this->travelService = $travelService;
         $this->userService = $userService;
     }
+
     public function index(Request $request)
     {
         $user = Auth::user();
@@ -43,7 +45,7 @@ class MeetingController extends Controller
         return view('meetings.index', [
             'meetings' => $meetings,
             'user' => $user,
-            'countdown' => $countdown
+            'countdown' => $countdown,
         ]);
     }
 
@@ -56,7 +58,7 @@ class MeetingController extends Controller
 
         return response()->json([
             'success' => true,
-            'data' => $countdown
+            'data' => $countdown,
         ]);
     }
 
@@ -67,7 +69,7 @@ class MeetingController extends Controller
 
         return view('meetings.show', [
             'meeting' => $meeting,
-            'availableTravels' => $availableTravels
+            'availableTravels' => $availableTravels,
         ]);
     }
 
@@ -76,13 +78,13 @@ class MeetingController extends Controller
         return view('meetings.create');
     }
 
-    public function store(MeetingRequest $request) 
+    public function store(MeetingRequest $request)
     {
         $user = Auth::user();
-    
+
         try {
             DB::beginTransaction();
-    
+
             $payload = [
                 'travelling_user_id' => $user->id,
                 'location' => $request->location,
@@ -93,9 +95,9 @@ class MeetingController extends Controller
                 'is_return_transport_ready' => $request->has('is_return_transport_ready'),
                 'is_rest_place_ready' => $request->has('is_rest_place_ready'),
             ];
-    
+
             $meeting = $this->service->createMeeting($payload);
-    
+
             DB::commit();
 
             // Send mail
@@ -103,14 +105,15 @@ class MeetingController extends Controller
             // foreach ($allUsers as $user) {
             //     Mail::to($user->email)->send(new MeetingConfirmationMail($meeting, $user->name));
             // }
-    
+
             return redirect()->route('meetings.index')->with('success', 'Meeting created successfully.');
         } catch (Exception $e) {
             DB::rollBack();
             report($e);
+
             return redirect()->route('meetings.index')->with('error', 'Failed to create meeting.');
         }
-    }    
+    }
 
     public function edit($meetingId)
     {
@@ -120,7 +123,7 @@ class MeetingController extends Controller
         }
 
         return view('meetings.edit', [
-            'meeting' => $meeting
+            'meeting' => $meeting,
         ]);
     }
 
@@ -154,7 +157,8 @@ class MeetingController extends Controller
         } catch (Exception $e) {
             DB::rollBack();
             report($e);
-            return redirect()->route('meetings.index')->with('error', 'Failed to update meeting. ' . $e->getMessage());
+
+            return redirect()->route('meetings.index')->with('error', 'Failed to update meeting. '.$e->getMessage());
         }
     }
 
@@ -166,18 +170,19 @@ class MeetingController extends Controller
             $meeting = $this->service->findMeetingById($meetingId);
 
             $this->service->deleteMeeting($meetingId);
-            
+
             DB::commit();
 
             $allUsers = $this->userService->getAllUser();
             // foreach ($allUsers as $user) {
             //     Mail::to($user->email)->send(new MeetingCancellationMail($meeting, $user->name));
             // }
-            
+
             return redirect()->route('meetings.index')->with('success', 'Meeting deleted successfully.');
         } catch (\Throwable $e) {
             DB::rollBack();
             report($e);
+
             return redirect()->route('meetings.index')->with('error', 'Failed to delete meeting.');
         }
     }

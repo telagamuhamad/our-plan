@@ -124,7 +124,7 @@ class TimelinePost extends Model
      */
     public function hasAttachment(): bool
     {
-        return !empty($this->attachment_path);
+        return ! empty($this->attachment_path);
     }
 
     /**
@@ -132,10 +132,11 @@ class TimelinePost extends Model
      */
     public function getAttachmentUrlAttribute(): ?string
     {
-        if (!$this->hasAttachment()) {
+        if (! $this->hasAttachment()) {
             return null;
         }
-        return asset('storage/' . $this->attachment_path);
+
+        return asset('storage/'.$this->attachment_path);
     }
 
     /**
@@ -156,9 +157,10 @@ class TimelinePost extends Model
     public function hasUserReacted($userId = null): bool
     {
         $userId = $userId ?? auth()->id();
-        if (!$userId) {
+        if (! $userId) {
             return false;
         }
+
         return $this->reactions()->where('user_id', $userId)->exists();
     }
 
@@ -168,9 +170,10 @@ class TimelinePost extends Model
     public function getUserReaction($userId = null): ?PostReaction
     {
         $userId = $userId ?? auth()->id();
-        if (!$userId) {
+        if (! $userId) {
             return null;
         }
+
         return $this->reactions()->where('user_id', $userId)->first();
     }
 

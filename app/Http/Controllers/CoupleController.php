@@ -139,7 +139,7 @@ class CoupleController extends Controller
     {
         $user = Auth::user();
 
-        if (!$user->couple_id) {
+        if (! $user->couple_id) {
             return back()->with('error', 'Anda tidak terhubung dengan pasangan manapun.');
         }
 

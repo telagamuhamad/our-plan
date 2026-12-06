@@ -5,9 +5,7 @@ namespace App\Services;
 use App\Models\Saving;
 use App\Models\SavingTransaction;
 use App\Models\User;
-use App\Models\Couple;
 use Carbon\Carbon;
-use Illuminate\Support\Facades\DB;
 
 class SavingsComparisonService
 {
@@ -18,13 +16,13 @@ class SavingsComparisonService
     {
         $couple = $user->couple;
 
-        if (!$couple) {
+        if (! $couple) {
             return null;
         }
 
         $partner = $couple->getPartner($user);
 
-        if (!$partner) {
+        if (! $partner) {
             return null;
         }
 
@@ -204,7 +202,7 @@ class SavingsComparisonService
 
             $contributions[] = [
                 'month' => $month,
-                'month_formatted' => Carbon::parse($month . '-01')->format('M Y'),
+                'month_formatted' => Carbon::parse($month.'-01')->format('M Y'),
                 'user' => $userDeposits,
                 'partner' => $partnerDeposits,
                 'leader' => $userDeposits >= $partnerDeposits ? 'user' : 'partner',
@@ -464,7 +462,7 @@ class SavingsComparisonService
         // Get savings owned by this user (user_id matches) OR shared savings (user_id is NULL)
         $savings = Saving::where(function ($query) use ($user) {
             $query->where('user_id', $user->id)
-                  ->orWhereNull('user_id');
+                ->orWhereNull('user_id');
         })->get();
 
         // Get transactions performed by this user (based on actor_user_id)
@@ -508,7 +506,10 @@ class SavingsComparisonService
     protected function calculateContribution($amount, $otherAmount)
     {
         $total = $amount + $otherAmount;
-        if ($total == 0) return 50;
+        if ($total == 0) {
+            return 50;
+        }
+
         return round(($amount / $total) * 100, 1);
     }
 
@@ -517,7 +518,10 @@ class SavingsComparisonService
      */
     protected function calculatePercentage($amount, $total)
     {
-        if ($total == 0) return 0;
+        if ($total == 0) {
+            return 0;
+        }
+
         return round(($amount / $total) * 100, 1);
     }
 
@@ -529,8 +533,13 @@ class SavingsComparisonService
         $userScore = $userData['total'] + ($userData['completed'] * 1000000);
         $partnerScore = $partnerData['total'] + ($partnerData['completed'] * 1000000);
 
-        if ($userScore > $partnerScore) return 'user';
-        if ($partnerScore > $userScore) return 'partner';
+        if ($userScore > $partnerScore) {
+            return 'user';
+        }
+        if ($partnerScore > $userScore) {
+            return 'partner';
+        }
+
         return 'tie';
     }
 
@@ -543,6 +552,7 @@ class SavingsComparisonService
         $savingIds = Saving::where(function ($query) use ($user) {
             $query->where('user_id', $user->id)->orWhereNull('user_id');
         })->pluck('id');
+
         return SavingTransaction::whereIn('saving_id', $savingIds)->avg('amount') ?? 0;
     }
 }

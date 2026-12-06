@@ -26,7 +26,7 @@ class PairingThrottle
     /**
      * Handle an incoming request.
      *
-     * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
+     * @param  Closure(Request): (Response)  $next
      */
     public function handle(Request $request, Closure $next, int $maxAttempts = 5, int $decayMinutes = 1): Response
     {
@@ -47,7 +47,8 @@ class PairingThrottle
     protected function resolveRequestSignature(Request $request): string
     {
         $userId = Auth::id() ?? $request->ip();
-        return sha1('pairing:' . $userId . ':' . $request->ip() . ':' . $request->route()->getName());
+
+        return sha1('pairing:'.$userId.':'.$request->ip().':'.$request->route()->getName());
     }
 
     /**
@@ -60,12 +61,12 @@ class PairingThrottle
         if (request()->expectsJson()) {
             return response()->json([
                 'success' => false,
-                'message' => 'Terlalu banyak percobaan. Silakan coba lagi dalam ' . $this->getTimeUntilReady($seconds) . '.',
+                'message' => 'Terlalu banyak percobaan. Silakan coba lagi dalam '.$this->getTimeUntilReady($seconds).'.',
             ], 429);
         }
 
         return back()
-            ->with('error', 'Terlalu banyak percobaan. Silakan coba lagi dalam ' . $this->getTimeUntilReady($seconds) . '.');
+            ->with('error', 'Terlalu banyak percobaan. Silakan coba lagi dalam '.$this->getTimeUntilReady($seconds).'.');
     }
 
     /**
@@ -74,9 +75,9 @@ class PairingThrottle
     protected function getTimeUntilReady(int $seconds): string
     {
         if ($seconds < 60) {
-            return $seconds . ' detik';
+            return $seconds.' detik';
         }
 
-        return ceil($seconds / 60) . ' menit';
+        return ceil($seconds / 60).' menit';
     }
 }

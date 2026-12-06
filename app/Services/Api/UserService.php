@@ -4,7 +4,8 @@ namespace App\Services\Api;
 
 use App\Repositories\UserRepository;
 
-class UserService{
+class UserService
+{
     protected $repository;
 
     public function __construct(UserRepository $repository)

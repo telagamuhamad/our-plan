@@ -69,7 +69,7 @@ class DailyQuestionResource extends JsonResource
             'partner_answer_mode' => $partnerAnswerMode,
             'can_answer_via_app' => $canAnswerViaApp,
             'prefers_call' => $prefersCall,
-            'can_answer' => $user ? !$this->hasUserAnswered($user) && $this->isToday() && $canAnswerViaApp : false,
+            'can_answer' => $user ? ! $this->hasUserAnswered($user) && $this->isToday() && $canAnswerViaApp : false,
 
             'created_at' => $this->created_at?->format('Y-m-d H:i:s'),
 

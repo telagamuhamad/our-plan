@@ -18,10 +18,10 @@ class NotificationApiController extends Controller
         try {
             $user = Auth::user();
 
-            if (!$user->couple_id) {
+            if (! $user->couple_id) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Anda harus terhubung dengan pasangan untuk melihat notifikasi.'
+                    'message' => 'Anda harus terhubung dengan pasangan untuk melihat notifikasi.',
                 ], 400);
             }
 
@@ -38,7 +38,7 @@ class NotificationApiController extends Controller
         } catch (Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => $e->getMessage()
+                'message' => $e->getMessage(),
             ], 500);
         }
     }
@@ -56,12 +56,12 @@ class NotificationApiController extends Controller
                 'success' => true,
                 'data' => [
                     'count' => $count,
-                ]
+                ],
             ]);
         } catch (Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => $e->getMessage()
+                'message' => $e->getMessage(),
             ], 500);
         }
     }
@@ -80,12 +80,12 @@ class NotificationApiController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => 'Notifikasi ditandai sebagai telah dibaca.',
-                'data' => $notification
+                'data' => $notification,
             ]);
         } catch (Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => $e->getMessage()
+                'message' => $e->getMessage(),
             ], 404);
         }
     }
@@ -104,12 +104,12 @@ class NotificationApiController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Semua notifikasi ditandai sebagai telah dibaca.'
+                'message' => 'Semua notifikasi ditandai sebagai telah dibaca.',
             ]);
         } catch (Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => $e->getMessage()
+                'message' => $e->getMessage(),
             ], 500);
         }
     }
@@ -127,12 +127,12 @@ class NotificationApiController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Notifikasi dihapus.'
+                'message' => 'Notifikasi dihapus.',
             ]);
         } catch (Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => $e->getMessage()
+                'message' => $e->getMessage(),
             ], 404);
         }
     }

@@ -9,8 +9,11 @@ use Illuminate\Support\Facades\Log;
 class QuestionGeneratorService
 {
     private string $provider;
+
     private string $apiKey;
+
     private string $model;
+
     private string $baseUrl;
 
     // Provider configurations
@@ -38,8 +41,8 @@ class QuestionGeneratorService
         $this->provider = config('services.question_generator.provider', 'zai');
         $this->apiKey = $this->getApiKey();
 
-        if (!isset(self::PROVIDERS[$this->provider])) {
-            throw new \Exception("Unsupported provider: {$this->provider}. Available: " . implode(', ', array_keys(self::PROVIDERS)));
+        if (! isset(self::PROVIDERS[$this->provider])) {
+            throw new \Exception("Unsupported provider: {$this->provider}. Available: ".implode(', ', array_keys(self::PROVIDERS)));
         }
 
         $config = self::PROVIDERS[$this->provider];
@@ -53,7 +56,7 @@ class QuestionGeneratorService
     public function generateDailyQuestion(?string $category = null, string $locale = 'id'): array
     {
         // If no category specified, pick random
-        if (!$category) {
+        if (! $category) {
             $categories = array_keys(DailyQuestionTemplate::getCategories());
             $category = $categories[array_rand($categories)];
         }
@@ -76,7 +79,7 @@ class QuestionGeneratorService
                 'provider' => $this->provider,
             ];
         } catch (\Exception $e) {
-            Log::error('Question Generator Error: ' . $e->getMessage(), [
+            Log::error('Question Generator Error: '.$e->getMessage(), [
                 'provider' => $this->provider,
                 'category' => $category,
                 'locale' => $locale,
@@ -142,7 +145,7 @@ PROMPT;
      */
     private function callAI(string $prompt): array
     {
-        return match($this->provider) {
+        return match ($this->provider) {
             'zai' => $this->callZai($prompt),
             'groq' => $this->callGroq($prompt),
             'gemini' => $this->callGemini($prompt),
@@ -156,7 +159,7 @@ PROMPT;
      */
     private function callZai(string $prompt): array
     {
-        $url = $this->baseUrl . 'chat/completions';
+        $url = $this->baseUrl.'chat/completions';
 
         $payload = [
             'model' => $this->model,
@@ -172,19 +175,19 @@ PROMPT;
 
         $response = Http::timeout(30)
             ->withHeaders([
-                'Authorization' => 'Bearer ' . $this->apiKey,
+                'Authorization' => 'Bearer '.$this->apiKey,
                 'Content-Type' => 'application/json',
             ])
             ->post($url, $payload);
 
-        if (!$response->successful()) {
+        if (! $response->successful()) {
             Log::error('Z.ai API Error Details', [
                 'status' => $response->status(),
                 'body' => $response->body(),
                 'url' => $url,
                 'model' => $this->model,
             ]);
-            throw new \Exception('Z.ai API request failed: ' . $response->body());
+            throw new \Exception('Z.ai API request failed: '.$response->body());
         }
 
         return $response->json();
@@ -195,7 +198,7 @@ PROMPT;
      */
     private function callGroq(string $prompt): array
     {
-        $url = $this->baseUrl . 'chat/completions';
+        $url = $this->baseUrl.'chat/completions';
 
         $payload = [
             'model' => $this->model,
@@ -211,12 +214,12 @@ PROMPT;
 
         $response = Http::timeout(30)
             ->withHeaders([
-                'Authorization' => 'Bearer ' . $this->apiKey,
+                'Authorization' => 'Bearer '.$this->apiKey,
             ])
             ->post($url, $payload);
 
-        if (!$response->successful()) {
-            throw new \Exception('Groq API request failed: ' . $response->body());
+        if (! $response->successful()) {
+            throw new \Exception('Groq API request failed: '.$response->body());
         }
 
         return $response->json();
@@ -227,7 +230,7 @@ PROMPT;
      */
     private function callGemini(string $prompt): array
     {
-        $url = $this->baseUrl . $this->model . ':generateContent?key=' . $this->apiKey;
+        $url = $this->baseUrl.$this->model.':generateContent?key='.$this->apiKey;
 
         $payload = [
             'contents' => [
@@ -248,8 +251,8 @@ PROMPT;
 
         $response = Http::timeout(30)->post($url, $payload);
 
-        if (!$response->successful()) {
-            throw new \Exception('Gemini API request failed: ' . $response->body());
+        if (! $response->successful()) {
+            throw new \Exception('Gemini API request failed: '.$response->body());
         }
 
         return $response->json();
@@ -260,7 +263,7 @@ PROMPT;
      */
     private function callOpenAI(string $prompt): array
     {
-        $url = $this->baseUrl . 'chat/completions';
+        $url = $this->baseUrl.'chat/completions';
 
         $payload = [
             'model' => $this->model,
@@ -276,12 +279,12 @@ PROMPT;
 
         $response = Http::timeout(30)
             ->withHeaders([
-                'Authorization' => 'Bearer ' . $this->apiKey,
+                'Authorization' => 'Bearer '.$this->apiKey,
             ])
             ->post($url, $payload);
 
-        if (!$response->successful()) {
-            throw new \Exception('OpenAI API request failed: ' . $response->body());
+        if (! $response->successful()) {
+            throw new \Exception('OpenAI API request failed: '.$response->body());
         }
 
         return $response->json();
@@ -292,7 +295,7 @@ PROMPT;
      */
     private function extractQuestion(array $response, string $locale): string
     {
-        $text = match($this->provider) {
+        $text = match ($this->provider) {
             'zai', 'groq', 'openai' => $response['choices'][0]['message']['content'] ?? '',
             'gemini' => $response['candidates'][0]['content']['parts'][0]['text'] ?? '',
             default => '',
@@ -325,7 +328,7 @@ PROMPT;
         $question = rtrim($question, '.!');
 
         // Ensure proper punctuation
-        if (!empty($question) && !in_array(substr($question, -1), ['?', '.', '!'])) {
+        if (! empty($question) && ! in_array(substr($question, -1), ['?', '.', '!'])) {
             if (preg_match('/^(apa|bagaimana|mengapa|kalau|siapa|kapan|dimana|adakah|bukankah)/i', $question)) {
                 $question .= '?';
             } else {
@@ -375,7 +378,7 @@ PROMPT;
         ];
 
         $category = $preferredCategory;
-        if (!isset($fallbackQuestions[$category])) {
+        if (! isset($fallbackQuestions[$category])) {
             $category = array_rand($fallbackQuestions);
         }
 
@@ -398,7 +401,7 @@ PROMPT;
      */
     private function getApiKey(): string
     {
-        return match($this->provider) {
+        return match ($this->provider) {
             'zai' => config('services.question_generator.zai_api_key') ?: env('ZAI_API_KEY'),
             'groq' => config('services.question_generator.groq_api_key') ?: env('GROQ_API_KEY'),
             'gemini' => config('services.question_generator.gemini_api_key') ?: env('GEMINI_API_KEY'),
@@ -412,7 +415,7 @@ PROMPT;
      */
     public function isConfigured(): bool
     {
-        return !empty($this->apiKey);
+        return ! empty($this->apiKey);
     }
 
     /**

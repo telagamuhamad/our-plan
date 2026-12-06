@@ -2,14 +2,17 @@
 
 namespace App\Http\Controllers;
 
-use App\Services\TaskService;
+use App\Http\Resources\TaskResource;
+use App\Models\CoupleTask;
 use App\Services\GoalService;
+use App\Services\TaskService;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class TaskController extends Controller
 {
     protected TaskService $taskService;
+
     protected GoalService $goalService;
 
     public function __construct(TaskService $taskService, GoalService $goalService)
@@ -25,7 +28,7 @@ class TaskController extends Controller
     {
         $user = auth()->user();
 
-        if (!$user->couple) {
+        if (! $user->couple) {
             return view('tasks.no-couple');
         }
 
@@ -44,8 +47,8 @@ class TaskController extends Controller
         $stats = $this->taskService->getStats($user->couple->id);
 
         $goals = $this->goalService->getGoals($user->couple->id, withTasks: false);
-        $priorities = \App\Models\CoupleTask::getPriorities();
-        $assignedOptions = \App\Models\CoupleTask::getAssignedToOptions();
+        $priorities = CoupleTask::getPriorities();
+        $assignedOptions = CoupleTask::getAssignedToOptions();
 
         return view('tasks.index', compact('tasks', 'myTasks', 'stats', 'goals', 'priorities', 'assignedOptions'));
     }
@@ -57,13 +60,13 @@ class TaskController extends Controller
     {
         $user = auth()->user();
 
-        if (!$user->couple) {
+        if (! $user->couple) {
             return view('tasks.no-couple');
         }
 
         $goals = $this->goalService->getGoals($user->couple->id, status: 'active', withTasks: false);
-        $priorities = \App\Models\CoupleTask::getPriorities();
-        $assignedOptions = \App\Models\CoupleTask::getAssignedToOptions();
+        $priorities = CoupleTask::getPriorities();
+        $assignedOptions = CoupleTask::getAssignedToOptions();
 
         return view('tasks.create', compact('goals', 'priorities', 'assignedOptions'));
     }
@@ -75,7 +78,7 @@ class TaskController extends Controller
     {
         $user = auth()->user();
 
-        if (!$user->couple) {
+        if (! $user->couple) {
             return redirect()->back()->with('error', 'Anda belum terhubung dengan pasangan.');
         }
 
@@ -97,7 +100,7 @@ class TaskController extends Controller
 
             return redirect()->route('tasks.index')->with('success', 'Task berhasil dibuat.');
         } catch (\Exception $e) {
-            return redirect()->back()->withInput()->with('error', 'Gagal membuat task: ' . $e->getMessage());
+            return redirect()->back()->withInput()->with('error', 'Gagal membuat task: '.$e->getMessage());
         }
     }
 
@@ -108,13 +111,13 @@ class TaskController extends Controller
     {
         $user = auth()->user();
 
-        if (!$user->couple) {
+        if (! $user->couple) {
             return view('tasks.no-couple');
         }
 
         $task = $this->taskService->getTask($id, $user->couple->id);
 
-        if (!$task) {
+        if (! $task) {
             abort(404, 'Task tidak ditemukan.');
         }
 
@@ -130,19 +133,19 @@ class TaskController extends Controller
     {
         $user = auth()->user();
 
-        if (!$user->couple) {
+        if (! $user->couple) {
             return view('tasks.no-couple');
         }
 
         $task = $this->taskService->getTask($id, $user->couple->id);
 
-        if (!$task) {
+        if (! $task) {
             abort(404, 'Task tidak ditemukan.');
         }
 
         $goals = $this->goalService->getGoals($user->couple->id, status: 'active', withTasks: false);
-        $priorities = \App\Models\CoupleTask::getPriorities();
-        $assignedOptions = \App\Models\CoupleTask::getAssignedToOptions();
+        $priorities = CoupleTask::getPriorities();
+        $assignedOptions = CoupleTask::getAssignedToOptions();
 
         return view('tasks.edit', compact('task', 'goals', 'priorities', 'assignedOptions'));
     }
@@ -154,7 +157,7 @@ class TaskController extends Controller
     {
         $user = auth()->user();
 
-        if (!$user->couple) {
+        if (! $user->couple) {
             return redirect()->back()->with('error', 'Anda belum terhubung dengan pasangan.');
         }
 
@@ -170,7 +173,7 @@ class TaskController extends Controller
         try {
             $task = $this->taskService->getTask($id, $user->couple->id);
 
-            if (!$task) {
+            if (! $task) {
                 return redirect()->back()->with('error', 'Task tidak ditemukan.');
             }
 
@@ -178,7 +181,7 @@ class TaskController extends Controller
 
             return redirect()->route('tasks.show', $id)->with('success', 'Task berhasil diupdate.');
         } catch (\Exception $e) {
-            return redirect()->back()->withInput()->with('error', 'Gagal mengupdate task: ' . $e->getMessage());
+            return redirect()->back()->withInput()->with('error', 'Gagal mengupdate task: '.$e->getMessage());
         }
     }
 
@@ -189,14 +192,14 @@ class TaskController extends Controller
     {
         $user = auth()->user();
 
-        if (!$user->couple) {
+        if (! $user->couple) {
             return redirect()->back()->with('error', 'Anda belum terhubung dengan pasangan.');
         }
 
         try {
             $task = $this->taskService->getTask($id, $user->couple->id);
 
-            if (!$task) {
+            if (! $task) {
                 return redirect()->back()->with('error', 'Task tidak ditemukan.');
             }
 
@@ -204,7 +207,7 @@ class TaskController extends Controller
 
             return redirect()->route('tasks.index')->with('success', 'Task berhasil dihapus.');
         } catch (\Exception $e) {
-            return redirect()->back()->with('error', 'Gagal menghapus task: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Gagal menghapus task: '.$e->getMessage());
         }
     }
 
@@ -215,14 +218,14 @@ class TaskController extends Controller
     {
         $user = auth()->user();
 
-        if (!$user->couple) {
+        if (! $user->couple) {
             return redirect()->back()->with('error', 'Anda belum terhubung dengan pasangan.');
         }
 
         try {
             $task = $this->taskService->getTask($id, $user->couple->id);
 
-            if (!$task) {
+            if (! $task) {
                 return redirect()->back()->with('error', 'Task tidak ditemukan.');
             }
 
@@ -232,7 +235,7 @@ class TaskController extends Controller
 
             return redirect()->back()->with('success', $message);
         } catch (\Exception $e) {
-            return redirect()->back()->with('error', 'Gagal mengubah status task: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Gagal mengubah status task: '.$e->getMessage());
         }
     }
 
@@ -243,7 +246,7 @@ class TaskController extends Controller
     {
         $user = auth()->user();
 
-        if (!$user->couple) {
+        if (! $user->couple) {
             return response()->json([
                 'message' => 'Anda belum terhubung dengan pasangan.',
             ], 403);
@@ -261,7 +264,7 @@ class TaskController extends Controller
     {
         $user = auth()->user();
 
-        if (!$user->couple) {
+        if (! $user->couple) {
             return response()->json([
                 'message' => 'Anda belum terhubung dengan pasangan.',
             ], 403);
@@ -270,7 +273,7 @@ class TaskController extends Controller
         $tasks = $this->taskService->getPendingTasks($user->couple->id)->load('goal', 'creator');
 
         return response()->json([
-            'data' => \App\Http\Resources\TaskResource::collection($tasks),
+            'data' => TaskResource::collection($tasks),
         ]);
     }
 
@@ -281,7 +284,7 @@ class TaskController extends Controller
     {
         $user = auth()->user();
 
-        if (!$user->couple) {
+        if (! $user->couple) {
             return response()->json([
                 'message' => 'Anda belum terhubung dengan pasangan.',
             ], 403);
@@ -290,7 +293,7 @@ class TaskController extends Controller
         $tasks = $this->taskService->getTasksForUser($user)->load('goal', 'creator');
 
         return response()->json([
-            'data' => \App\Http\Resources\TaskResource::collection($tasks),
+            'data' => TaskResource::collection($tasks),
         ]);
     }
 }

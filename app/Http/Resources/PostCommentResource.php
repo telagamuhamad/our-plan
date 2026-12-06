@@ -21,7 +21,7 @@ class PostCommentResource extends JsonResource
             'author' => UserResource::make($this->whenLoaded('author')),
             'can_delete' => $this->when(
                 Auth::check(),
-                fn() => $this->user_id === Auth::id()
+                fn () => $this->user_id === Auth::id()
             ),
         ];
     }

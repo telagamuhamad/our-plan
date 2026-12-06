@@ -7,11 +7,11 @@ use App\Repositories\TravelRepository;
 use Exception;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 
 class TravelPhotoService
 {
     protected $repository;
+
     protected $travelRepository;
 
     public function __construct(
@@ -40,13 +40,13 @@ class TravelPhotoService
         $travel = $this->travelRepository->findTravelById($travelId);
 
         // Validate file
-        if (!$photo->isValid()) {
+        if (! $photo->isValid()) {
             throw new Exception('File upload failed.');
         }
 
         // Validate file type
         $allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
-        if (!in_array($photo->getMimeType(), $allowedTypes)) {
+        if (! in_array($photo->getMimeType(), $allowedTypes)) {
             throw new Exception('Invalid file type. Only JPEG, PNG, GIF, and WebP are allowed.');
         }
 
@@ -108,7 +108,7 @@ class TravelPhotoService
     {
         $photo = $this->repository->find($photoId);
 
-        if (!$photo) {
+        if (! $photo) {
             throw new Exception('Photo not found.');
         }
 
@@ -122,7 +122,7 @@ class TravelPhotoService
     {
         $photo = $this->repository->find($photoId);
 
-        if (!$photo) {
+        if (! $photo) {
             throw new Exception('Photo not found.');
         }
 

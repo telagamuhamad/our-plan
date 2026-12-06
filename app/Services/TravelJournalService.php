@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Auth;
 class TravelJournalService
 {
     protected $repository;
+
     protected $travelRepository;
 
     public function __construct(
@@ -53,7 +54,7 @@ class TravelJournalService
     {
         $journal = $this->repository->find($journalId);
 
-        if (!$journal) {
+        if (! $journal) {
             throw new Exception('Journal not found.');
         }
 
@@ -77,7 +78,7 @@ class TravelJournalService
         ];
 
         // Link to travel if provided
-        if (!empty($data['travel_id'])) {
+        if (! empty($data['travel_id'])) {
             $travel = $this->travelRepository->findTravelById($data['travel_id']);
             $payload['travel_id'] = $data['travel_id'];
         }

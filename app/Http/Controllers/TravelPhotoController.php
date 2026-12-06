@@ -25,7 +25,7 @@ class TravelPhotoController extends Controller
 
         return response()->json([
             'success' => true,
-            'data' => $photos
+            'data' => $photos,
         ]);
     }
 
@@ -75,7 +75,7 @@ class TravelPhotoController extends Controller
 
             DB::commit();
 
-            $successCount = count(array_filter($results, fn($r) => $r['success']));
+            $successCount = count(array_filter($results, fn ($r) => $r['success']));
 
             return redirect()->back()->with('success', "{$successCount} foto berhasil diupload!");
         } catch (Exception $e) {
@@ -103,14 +103,14 @@ class TravelPhotoController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Caption berhasil diupdate!'
+                'message' => 'Caption berhasil diupdate!',
             ]);
         } catch (Exception $e) {
             DB::rollBack();
 
             return response()->json([
                 'success' => false,
-                'message' => $e->getMessage()
+                'message' => $e->getMessage(),
             ], 400);
         }
     }
@@ -153,14 +153,14 @@ class TravelPhotoController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Urutan foto berhasil diupdate!'
+                'message' => 'Urutan foto berhasil diupdate!',
             ]);
         } catch (Exception $e) {
             DB::rollBack();
 
             return response()->json([
                 'success' => false,
-                'message' => $e->getMessage()
+                'message' => $e->getMessage(),
             ], 400);
         }
     }

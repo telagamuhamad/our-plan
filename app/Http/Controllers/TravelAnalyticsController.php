@@ -21,7 +21,7 @@ class TravelAnalyticsController extends Controller
         $analytics = $this->travelService->getAnalytics();
 
         return view('travels.analytics', [
-            'analytics' => $analytics
+            'analytics' => $analytics,
         ]);
     }
 
@@ -34,7 +34,7 @@ class TravelAnalyticsController extends Controller
 
         return response()->json([
             'success' => true,
-            'data' => $analytics
+            'data' => $analytics,
         ]);
     }
 }

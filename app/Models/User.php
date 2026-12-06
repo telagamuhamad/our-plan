@@ -60,9 +60,10 @@ class User extends Authenticatable
      */
     public function partner()
     {
-        if (!$this->couple) {
+        if (! $this->couple) {
             return null;
         }
+
         return $this->couple->getPartner($this);
     }
 

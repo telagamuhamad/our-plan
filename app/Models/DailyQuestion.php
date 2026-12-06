@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -10,6 +11,7 @@ class DailyQuestion extends Model
     use HasFactory;
 
     public const ANSWER_MODE_APP = 'app';
+
     public const ANSWER_MODE_CALL = 'call';
 
     protected $fillable = [
@@ -71,7 +73,7 @@ class DailyQuestion extends Model
     public function getAnswerForUser(User $user): ?string
     {
         $couple = $user->couple;
-        if (!$couple) {
+        if (! $couple) {
             return null;
         }
 
@@ -89,10 +91,10 @@ class DailyQuestion extends Model
     /**
      * Get answer timestamp for specific user.
      */
-    public function getAnsweredAtForUser(User $user): ?\Carbon\Carbon
+    public function getAnsweredAtForUser(User $user): ?Carbon
     {
         $couple = $user->couple;
-        if (!$couple) {
+        if (! $couple) {
             return null;
         }
 
@@ -113,7 +115,7 @@ class DailyQuestion extends Model
     public function getAnswerModeForUser(User $user): string
     {
         $couple = $user->couple;
-        if (!$couple) {
+        if (! $couple) {
             return self::ANSWER_MODE_APP;
         }
 
@@ -133,12 +135,12 @@ class DailyQuestion extends Model
      */
     public function setAnswerModeForUser(User $user, string $mode): bool
     {
-        if (!in_array($mode, [self::ANSWER_MODE_APP, self::ANSWER_MODE_CALL])) {
+        if (! in_array($mode, [self::ANSWER_MODE_APP, self::ANSWER_MODE_CALL])) {
             return false;
         }
 
         $couple = $user->couple;
-        if (!$couple) {
+        if (! $couple) {
             return false;
         }
 
@@ -317,7 +319,7 @@ class DailyQuestion extends Model
     protected function getAnswerModeColumnForUser(User $user): ?string
     {
         $couple = $user->couple;
-        if (!$couple) {
+        if (! $couple) {
             return null;
         }
 

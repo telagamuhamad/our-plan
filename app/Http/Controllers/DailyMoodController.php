@@ -25,7 +25,7 @@ class DailyMoodController extends Controller
         $user = Auth::user();
         $couple = $user?->couple;
 
-        if (!$couple || !$couple->isActive()) {
+        if (! $couple || ! $couple->isActive()) {
             return redirect()->route('dashboard')
                 ->with('error', 'Anda belum memiliki pasangan aktif');
         }
@@ -71,7 +71,7 @@ class DailyMoodController extends Controller
         } catch (\Exception $e) {
             return back()
                 ->withInput()
-                ->with('error', 'Gagal check-in: ' . $e->getMessage());
+                ->with('error', 'Gagal check-in: '.$e->getMessage());
         }
     }
 
@@ -89,7 +89,7 @@ class DailyMoodController extends Controller
             $user = Auth::user();
             $mood = $this->service->findMoodForUser((int) $request->mood_id, $user->id);
 
-            if (!$mood) {
+            if (! $mood) {
                 return back()->with('error', 'Mood check-in tidak ditemukan');
             }
 
@@ -100,7 +100,7 @@ class DailyMoodController extends Controller
         } catch (\Exception $e) {
             return back()
                 ->withInput()
-                ->with('error', 'Gagal update mood: ' . $e->getMessage());
+                ->with('error', 'Gagal update mood: '.$e->getMessage());
         }
     }
 
@@ -112,7 +112,7 @@ class DailyMoodController extends Controller
         $user = Auth::user();
         $couple = $user?->couple;
 
-        if (!$couple || !$couple->isActive()) {
+        if (! $couple || ! $couple->isActive()) {
             return response()->json([
                 'success' => false,
                 'message' => 'Anda belum memiliki pasangan aktif',
@@ -139,7 +139,7 @@ class DailyMoodController extends Controller
         }
 
         // Sort by count descending
-        usort($statsWithEmoji, fn($a, $b) => $b['count'] - $a['count']);
+        usort($statsWithEmoji, fn ($a, $b) => $b['count'] - $a['count']);
 
         return response()->json([
             'success' => true,

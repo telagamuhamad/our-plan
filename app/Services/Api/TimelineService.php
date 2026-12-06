@@ -25,7 +25,7 @@ class TimelineService
     public function getFeed(int $page = 1, int $perPage = 15): array
     {
         $user = Auth::user();
-        if (!$user->couple_id) {
+        if (! $user->couple_id) {
             throw new Exception('User does not belong to a couple.', 403);
         }
 
@@ -49,7 +49,7 @@ class TimelineService
     {
         $post = $this->repository->findPostWithRelations($postId);
 
-        if (!$post) {
+        if (! $post) {
             throw new Exception('Post not found.', 404);
         }
 
@@ -64,7 +64,7 @@ class TimelineService
     public function createPost(array $data, $attachment = null): TimelinePost
     {
         $user = Auth::user();
-        if (!$user->couple_id) {
+        if (! $user->couple_id) {
             throw new Exception('User does not belong to a couple.', 403);
         }
 
@@ -83,6 +83,7 @@ class TimelineService
             $post = $this->repository->createPost($user->couple, $user, $postData);
 
             DB::commit();
+
             return $post->load(['author', 'reactions.user']);
         } catch (Exception $e) {
             DB::rollBack();
@@ -128,6 +129,7 @@ class TimelineService
             $this->repository->updatePost($post, $updateData);
 
             DB::commit();
+
             return $post->fresh()->load(['author', 'reactions.user']);
         } catch (Exception $e) {
             DB::rollBack();
@@ -169,7 +171,7 @@ class TimelineService
         $post->load('reactions');
 
         return [
-            'removed' => !$reaction->exists,
+            'removed' => ! $reaction->exists,
             'reaction' => $reaction->exists ? [
                 'id' => $reaction->id,
                 'emoji' => $reaction->emoji,
@@ -237,7 +239,7 @@ class TimelineService
     {
         $comment = PostComment::with('post')->find($commentId);
 
-        if (!$comment) {
+        if (! $comment) {
             throw new Exception('Comment not found.', 404);
         }
 
@@ -265,11 +267,11 @@ class TimelineService
             ? ['audio/mpeg', 'audio/mp3', 'audio/wav', 'audio/m4a', 'audio/aac']
             : ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
 
-        if (!in_array($file->getMimeType(), $allowedMimes)) {
+        if (! in_array($file->getMimeType(), $allowedMimes)) {
             throw new Exception('Invalid file type.', 422);
         }
 
-        $path = $file->store('timeline/' . date('Y/m'), 'public');
+        $path = $file->store('timeline/'.date('Y/m'), 'public');
 
         return [
             'attachment_path' => $path,
@@ -285,7 +287,7 @@ class TimelineService
     {
         $validEmojis = ['heart', 'laugh', 'wow', 'sad', 'angry'];
 
-        if (!in_array($emoji, $validEmojis)) {
+        if (! in_array($emoji, $validEmojis)) {
             throw new Exception('Invalid emoji type.', 422);
         }
     }
@@ -305,7 +307,7 @@ class TimelineService
     {
         $user = Auth::user();
 
-        if (!$user->couple_id || $post->couple_id !== $user->couple_id) {
+        if (! $user->couple_id || $post->couple_id !== $user->couple_id) {
             throw new Exception('You do not have access to this post.', 403);
         }
     }

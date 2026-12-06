@@ -76,7 +76,7 @@ class CoupleApiController extends Controller
     {
         $coupleInfo = $this->pairingService->getCoupleInfo(Auth::user());
 
-        if (!$coupleInfo) {
+        if (! $coupleInfo) {
             return response()->json([
                 'success' => true,
                 'data' => [
@@ -147,7 +147,7 @@ class CoupleApiController extends Controller
     {
         $couple = $this->pairingService->getCoupleForUser(Auth::user());
 
-        if (!$couple) {
+        if (! $couple) {
             return response()->json([
                 'success' => false,
                 'message' => 'Pasangan tidak ditemukan.',

@@ -25,7 +25,7 @@ class MeetingFeedbackController extends Controller
 
         return response()->json([
             'success' => true,
-            'data' => $data
+            'data' => $data,
         ], 200);
     }
 
@@ -116,7 +116,7 @@ class MeetingFeedbackController extends Controller
             'success' => true,
             'data' => [
                 'can_give_feedback' => $canGive,
-            ]
+            ],
         ], 200);
     }
 }

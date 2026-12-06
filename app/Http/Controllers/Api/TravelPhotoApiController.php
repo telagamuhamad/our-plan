@@ -27,12 +27,12 @@ class TravelPhotoApiController extends Controller
 
             return response()->json([
                 'success' => true,
-                'data' => $photos
+                'data' => $photos,
             ]);
         } catch (Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => $e->getMessage()
+                'message' => $e->getMessage(),
             ], 500);
         }
     }
@@ -61,14 +61,14 @@ class TravelPhotoApiController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => 'Foto berhasil diupload!',
-                'data' => $photo
+                'data' => $photo,
             ], 201);
         } catch (Exception $e) {
             DB::rollBack();
 
             return response()->json([
                 'success' => false,
-                'message' => $e->getMessage()
+                'message' => $e->getMessage(),
             ], 500);
         }
     }
@@ -90,24 +90,24 @@ class TravelPhotoApiController extends Controller
 
             DB::commit();
 
-            $successCount = count(array_filter($results, fn($r) => $r['success']));
-            $failedCount = count(array_filter($results, fn($r) => !$r['success']));
+            $successCount = count(array_filter($results, fn ($r) => $r['success']));
+            $failedCount = count(array_filter($results, fn ($r) => ! $r['success']));
 
             return response()->json([
                 'success' => true,
-                'message' => "{$successCount} foto berhasil diupload!" . ($failedCount > 0 ? " {$failedCount} gagal." : ''),
+                'message' => "{$successCount} foto berhasil diupload!".($failedCount > 0 ? " {$failedCount} gagal." : ''),
                 'data' => [
                     'uploaded' => $successCount,
                     'failed' => $failedCount,
-                    'results' => $results
-                ]
+                    'results' => $results,
+                ],
             ], 201);
         } catch (Exception $e) {
             DB::rollBack();
 
             return response()->json([
                 'success' => false,
-                'message' => $e->getMessage()
+                'message' => $e->getMessage(),
             ], 500);
         }
     }
@@ -131,14 +131,14 @@ class TravelPhotoApiController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => 'Caption berhasil diupdate!',
-                'data' => $photo
+                'data' => $photo,
             ]);
         } catch (Exception $e) {
             DB::rollBack();
 
             return response()->json([
                 'success' => false,
-                'message' => $e->getMessage()
+                'message' => $e->getMessage(),
             ], 400);
         }
     }
@@ -157,14 +157,14 @@ class TravelPhotoApiController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Foto berhasil dihapus!'
+                'message' => 'Foto berhasil dihapus!',
             ]);
         } catch (Exception $e) {
             DB::rollBack();
 
             return response()->json([
                 'success' => false,
-                'message' => $e->getMessage()
+                'message' => $e->getMessage(),
             ], 500);
         }
     }
@@ -176,7 +176,7 @@ class TravelPhotoApiController extends Controller
     {
         $request->validate([
             'photo_orders' => 'required|array',
-            ]);
+        ]);
 
         try {
             DB::beginTransaction();
@@ -187,14 +187,14 @@ class TravelPhotoApiController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Urutan foto berhasil diupdate!'
+                'message' => 'Urutan foto berhasil diupdate!',
             ]);
         } catch (Exception $e) {
             DB::rollBack();
 
             return response()->json([
                 'success' => false,
-                'message' => $e->getMessage()
+                'message' => $e->getMessage(),
             ], 400);
         }
     }

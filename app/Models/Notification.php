@@ -65,6 +65,7 @@ class Notification extends Model
     {
         $this->is_read = true;
         $this->read_at = now();
+
         return $this->save();
     }
 
@@ -75,6 +76,7 @@ class Notification extends Model
     {
         $this->is_read = false;
         $this->read_at = null;
+
         return $this->save();
     }
 

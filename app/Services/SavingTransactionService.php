@@ -2,20 +2,20 @@
 
 namespace App\Services;
 
-use App\Mail\SavingTransactionMail;
 use App\Models\User;
 use App\Repositories\SavingRepository;
 use App\Repositories\SavingTransactionRepository;
 use App\Repositories\UserRepository;
 use Exception;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Mail;
 
 class SavingTransactionService
 {
     protected $repository;
+
     protected $savingRepository;
+
     protected $userRepository;
+
     protected $savingService;
 
     public function __construct(
@@ -46,7 +46,7 @@ class SavingTransactionService
             'type' => $payload['type'],
             'amount' => $payload['amount'],
             'note' => $payload['note'],
-            'actor_user_id' => $payload['actor_user_id']
+            'actor_user_id' => $payload['actor_user_id'],
         ]);
 
         if ($payload['type'] === 'deposit') {
@@ -65,7 +65,7 @@ class SavingTransactionService
                 $this->savingService->checkMilestone($saving, $actor);
 
                 // Auto-mark as completed if 100% reached
-                if ($saving->progress >= 100 && !$saving->is_shared) {
+                if ($saving->progress >= 100 && ! $saving->is_shared) {
                     $saving->checkAndMarkCompleted();
                 }
             }

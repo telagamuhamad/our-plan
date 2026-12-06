@@ -3,8 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Services\SavingsAnalyticsService;
-use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class SavingsAnalyticsController extends Controller
 {
@@ -20,7 +20,7 @@ class SavingsAnalyticsController extends Controller
         $period = $request->get('period', 'all');
 
         // Map period to growth period
-        $growthPeriod = match($period) {
+        $growthPeriod = match ($period) {
             'all' => '1year',
             'year' => '1year',
             'quarter' => '3months',
@@ -30,6 +30,7 @@ class SavingsAnalyticsController extends Controller
 
         if ($request->ajax()) {
             $analytics = $this->analyticsService->getUserAnalytics($request->user(), $period);
+
             return response()->json(['data' => $analytics]);
         }
 

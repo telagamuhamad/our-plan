@@ -4,7 +4,8 @@ namespace App\Repositories;
 
 use App\Models\SavingTransaction;
 
-class SavingTransactionRepository{
+class SavingTransactionRepository
+{
     protected $model;
 
     public function __construct(SavingTransaction $savingTransaction)
@@ -17,10 +18,7 @@ class SavingTransactionRepository{
         return $this->model->where('saving_id', $savingId)->with('user')->orderBy('created_at', 'desc')->get();
     }
 
-    public function findBySavingId($savingId)
-    {
-        
-    }
+    public function findBySavingId($savingId) {}
 
     public function create(array $payload)
     {

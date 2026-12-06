@@ -2,22 +2,23 @@
 
 namespace App\Http\Controllers\Api;
 
-use Illuminate\Http\Request;
-use App\Services\UserService;
-use App\Services\SavingService;
-use Illuminate\Support\Facades\DB;
-use App\Mail\SavingTransactionMail;
 use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Mail;
-use App\Services\SavingTransactionService;
 use App\Http\Requests\SavingTransactionRequest;
+use App\Mail\SavingTransactionMail;
+use App\Services\SavingService;
+use App\Services\SavingTransactionService;
+use App\Services\UserService;
 use Exception;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 
 class SavingTransactionApiController extends Controller
 {
     protected $service;
+
     protected $savingService;
+
     protected $userService;
 
     public function __construct(SavingTransactionService $service, SavingService $savingService, UserService $userService)
@@ -34,14 +35,14 @@ class SavingTransactionApiController extends Controller
             'type' => $request->type,
             'amount' => $request->amount,
             'note' => $request->note,
-            'actor_user_id' => $user->id
+            'actor_user_id' => $user->id,
         ];
 
         $saving = $this->savingService->findSaving($savingId);
         if (empty($saving)) {
             return response()->json([
                 'success' => false,
-                'message' => 'Saving not found.'
+                'message' => 'Saving not found.',
             ], 400);
         }
 
@@ -60,15 +61,16 @@ class SavingTransactionApiController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Saving transaction created successfully.'
+                'message' => 'Saving transaction created successfully.',
             ], 200);
         } catch (Exception $e) {
             DB::rollBack();
             report($e);
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to create saving transaction.',
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ], 400);
         }
     }

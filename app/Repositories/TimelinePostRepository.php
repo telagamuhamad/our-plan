@@ -4,7 +4,6 @@ namespace App\Repositories;
 
 use App\Models\Couple;
 use App\Models\PostComment;
-use App\Models\PostReaction;
 use App\Models\TimelinePost;
 use App\Models\User;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -83,10 +82,12 @@ class TimelinePostRepository
             if ($existingReaction->emoji === $emoji) {
                 // Remove reaction if same emoji
                 $existingReaction->delete();
+
                 return ['action' => 'removed', 'reaction' => $existingReaction];
             }
             // Update reaction if different emoji
             $existingReaction->update(['emoji' => $emoji]);
+
             return ['action' => 'updated', 'reaction' => $existingReaction->fresh()];
         }
 
@@ -95,6 +96,7 @@ class TimelinePostRepository
             'user_id' => $user->id,
             'emoji' => $emoji,
         ]);
+
         return ['action' => 'added', 'reaction' => $newReaction];
     }
 

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\UserResource;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -22,7 +23,7 @@ class AuthApiController extends Controller
             'username.regex' => 'Username hanya boleh berisi huruf, angka, dan underscore.',
         ]);
 
-        $user = \App\Models\User::create([
+        $user = User::create([
             'name' => $request->name,
             'username' => $request->username,
             'email' => $request->email,
@@ -68,10 +69,10 @@ class AuthApiController extends Controller
                 'user' => new UserResource($user),
             ], 200);
         }
-    
+
         return response()->json([
             'success' => false,
-            'message' => 'Username/Email atau password salah'
+            'message' => 'Username/Email atau password salah',
         ], 401);
     }
 

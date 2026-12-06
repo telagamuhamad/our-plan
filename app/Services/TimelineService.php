@@ -26,7 +26,7 @@ class TimelineService
     public function getFeed(int $perPage = 15)
     {
         $user = Auth::user();
-        if (!$user->couple_id) {
+        if (! $user->couple_id) {
             throw new Exception('User does not belong to a couple.');
         }
 
@@ -40,7 +40,7 @@ class TimelineService
     {
         $post = $this->repository->findPostWithRelations($postId);
 
-        if (!$post) {
+        if (! $post) {
             throw new Exception('Post not found.');
         }
 
@@ -55,7 +55,7 @@ class TimelineService
     public function createPost(array $data, $attachment = null): TimelinePost
     {
         $user = Auth::user();
-        if (!$user->couple_id) {
+        if (! $user->couple_id) {
             throw new Exception('User does not belong to a couple.');
         }
 
@@ -75,6 +75,7 @@ class TimelineService
             $post = $this->repository->createPost($user->couple, $user, $postData);
 
             DB::commit();
+
             return $post;
         } catch (Exception $e) {
             DB::rollBack();
@@ -123,6 +124,7 @@ class TimelineService
             $this->repository->updatePost($post, $updateData);
 
             DB::commit();
+
             return $post->fresh();
         } catch (Exception $e) {
             DB::rollBack();
@@ -228,7 +230,7 @@ class TimelineService
 
         // Create notification for post author (if not the commenter)
         if ($post->user_id !== $user->id) {
-            $truncatedContent = strlen($content) > 50 ? substr($content, 0, 50) . '...' : $content;
+            $truncatedContent = strlen($content) > 50 ? substr($content, 0, 50).'...' : $content;
 
             Notification::create([
                 'user_id' => $post->user_id,
@@ -251,6 +253,7 @@ class TimelineService
     public function getComments(int $postId, int $perPage = 20)
     {
         $post = $this->findPost($postId);
+
         return $this->repository->getPostComments($post, $perPage);
     }
 
@@ -261,7 +264,7 @@ class TimelineService
     {
         $comment = PostComment::with('post')->find($commentId);
 
-        if (!$comment) {
+        if (! $comment) {
             throw new Exception('Comment not found.');
         }
 
@@ -289,11 +292,11 @@ class TimelineService
             ? ['audio/mpeg', 'audio/mp3', 'audio/wav', 'audio/m4a', 'audio/aac']
             : ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
 
-        if (!in_array($file->getMimeType(), $allowedMimes)) {
+        if (! in_array($file->getMimeType(), $allowedMimes)) {
             throw new Exception('Invalid file type.');
         }
 
-        $path = $file->store('timeline/' . date('Y/m'), 'public');
+        $path = $file->store('timeline/'.date('Y/m'), 'public');
 
         return [
             'attachment_path' => $path,
@@ -309,7 +312,7 @@ class TimelineService
     {
         $validEmojis = ['heart', 'laugh', 'wow', 'sad', 'angry'];
 
-        if (!in_array($emoji, $validEmojis)) {
+        if (! in_array($emoji, $validEmojis)) {
             throw new Exception('Invalid emoji type.');
         }
     }
@@ -329,7 +332,7 @@ class TimelineService
     {
         $user = Auth::user();
 
-        if (!$user->couple_id || $post->couple_id !== $user->couple_id) {
+        if (! $user->couple_id || $post->couple_id !== $user->couple_id) {
             throw new Exception('You do not have access to this post.');
         }
     }

@@ -25,7 +25,7 @@ class SavingCategoryController extends Controller
 
         return response()->json([
             'success' => true,
-            'categories' => $categories
+            'categories' => $categories,
         ]);
     }
 
@@ -60,7 +60,7 @@ class SavingCategoryController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => 'Category created successfully',
-                'category' => $category
+                'category' => $category,
             ], 201);
         } catch (Exception $e) {
             DB::rollBack();
@@ -69,7 +69,7 @@ class SavingCategoryController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to create category',
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ], 400);
         }
     }
@@ -87,10 +87,10 @@ class SavingCategoryController extends Controller
         ]);
 
         $category = $this->service->findCategory($id);
-        if (!$category) {
+        if (! $category) {
             return response()->json([
                 'success' => false,
-                'message' => 'Category not found'
+                'message' => 'Category not found',
             ], 404);
         }
 
@@ -98,7 +98,7 @@ class SavingCategoryController extends Controller
         if ($category->is_default) {
             return response()->json([
                 'success' => false,
-                'message' => 'Cannot edit default categories'
+                'message' => 'Cannot edit default categories',
             ], 400);
         }
 
@@ -119,7 +119,7 @@ class SavingCategoryController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => 'Category updated successfully',
-                'category' => $category
+                'category' => $category,
             ]);
         } catch (Exception $e) {
             DB::rollBack();
@@ -128,7 +128,7 @@ class SavingCategoryController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to update category',
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ], 400);
         }
     }
@@ -139,24 +139,24 @@ class SavingCategoryController extends Controller
     public function destroy($id)
     {
         $category = $this->service->findCategory($id);
-        if (!$category) {
+        if (! $category) {
             return response()->json([
                 'success' => false,
-                'message' => 'Category not found'
+                'message' => 'Category not found',
             ], 404);
         }
 
         $result = $this->service->deleteCategory($id);
-        if (!$result) {
+        if (! $result) {
             return response()->json([
                 'success' => false,
-                'message' => 'Cannot delete default categories'
+                'message' => 'Cannot delete default categories',
             ], 400);
         }
 
         return response()->json([
             'success' => true,
-            'message' => 'Category deleted successfully'
+            'message' => 'Category deleted successfully',
         ]);
     }
 }

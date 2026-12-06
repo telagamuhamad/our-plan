@@ -3,8 +3,10 @@
 namespace App\Repositories;
 
 use App\Models\Travel;
+use Carbon\Carbon;
 
-class TravelRepository {
+class TravelRepository
+{
     protected $model;
 
     public function __construct(Travel $model)
@@ -16,16 +18,16 @@ class TravelRepository {
     {
         $travels = $this->model->orderBy('destination', 'asc');
 
-        if (!empty($searchTerms)) {
-            if (!empty($searchTerms['destination'])) {
-                $travels = $travels->where('destination', 'like', '%' . $searchTerms['destination'] . '%');
+        if (! empty($searchTerms)) {
+            if (! empty($searchTerms['destination'])) {
+                $travels = $travels->where('destination', 'like', '%'.$searchTerms['destination'].'%');
             }
 
-            if (!empty($searchTerms['visit_date'])) {
+            if (! empty($searchTerms['visit_date'])) {
                 $travels = $travels->where('visit_date', $searchTerms['visit_date']);
             }
 
-            if (!empty($searchTerms['completed'])) {
+            if (! empty($searchTerms['completed'])) {
                 if ($searchTerms['completed'] === 'Completed') {
                     $travels = $travels->where('completed', true);
                 } else {
@@ -59,11 +61,11 @@ class TravelRepository {
         return $travel->delete();
     }
 
-    public function assignToMeeting($meetingId, $travelId,$visitDate)
+    public function assignToMeeting($meetingId, $travelId, $visitDate)
     {
         return $this->model->where('id', $travelId)->update([
             'meeting_id' => $meetingId,
-            'visit_date' => $visitDate
+            'visit_date' => $visitDate,
         ]);
     }
 
@@ -71,14 +73,14 @@ class TravelRepository {
     {
         return $this->model->where('id', $travelId)->update([
             'meeting_id' => null,
-            'visit_date' => null
+            'visit_date' => null,
         ]);
     }
 
     public function completeTravel($travelId)
     {
         return $this->model->where('id', $travelId)->update([
-            'completed' => true
+            'completed' => true,
         ]);
     }
 
@@ -95,7 +97,7 @@ class TravelRepository {
     public function updateVisitDate($travelId, $visitDate)
     {
         return $this->model->where('id', $travelId)->update([
-            'visit_date' => $visitDate
+            'visit_date' => $visitDate,
         ]);
     }
 
@@ -155,9 +157,9 @@ class TravelRepository {
         $travelsByMonth = [];
         foreach ($allTravels as $travel) {
             if ($travel->visit_date) {
-                $date = \Carbon\Carbon::parse($travel->visit_date);
+                $date = Carbon::parse($travel->visit_date);
                 $key = $date->format('Y-m');
-                if (!isset($travelsByMonth[$key])) {
+                if (! isset($travelsByMonth[$key])) {
                     $travelsByMonth[$key] = 0;
                 }
                 $travelsByMonth[$key]++;

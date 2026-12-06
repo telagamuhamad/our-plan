@@ -34,16 +34,16 @@ class SendMeetingReminders extends Command
 
         $allUsers = User::all();
         $meetings = Meeting::whereDate('start_date', $now->copy()->addDays(3))
-                        ->orWhereDate('start_date', $now->copy()->addDay())
-                        ->get();
+            ->orWhereDate('start_date', $now->copy()->addDay())
+            ->get();
 
-        if (!empty($meetings)) {
+        if (! empty($meetings)) {
             foreach ($meetings as $meeting) {
                 foreach ($allUsers as $user) {
                     Mail::to($user->email)->send(new MeetingReminderMail($meeting, $user->name));
                 }
             }
-            $this->info('Pengingat meeting telah dikirim.');   
+            $this->info('Pengingat meeting telah dikirim.');
         }
     }
 }

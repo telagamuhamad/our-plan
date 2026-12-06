@@ -3,8 +3,8 @@
 namespace App\Mail;
 
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Attachment;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
@@ -14,8 +14,11 @@ class SavingTransferMail extends Mailable
     use Queueable, SerializesModels;
 
     public $fromSaving;
+
     public $toSaving;
+
     public $amount;
+
     public $user_name;
 
     /**
@@ -26,8 +29,7 @@ class SavingTransferMail extends Mailable
         $toSaving,
         $amount,
         $user_name
-    )
-    {
+    ) {
         $this->fromSaving = $fromSaving;
         $this->toSaving = $toSaving;
         $this->amount = $amount;
@@ -40,7 +42,7 @@ class SavingTransferMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: "🔁 Transfer Saldo Antar Tabungan"
+            subject: '🔁 Transfer Saldo Antar Tabungan'
         );
     }
 
@@ -57,7 +59,7 @@ class SavingTransferMail extends Mailable
     /**
      * Get the attachments for the message.
      *
-     * @return array<int, \Illuminate\Mail\Mailables\Attachment>
+     * @return array<int, Attachment>
      */
     public function attachments(): array
     {

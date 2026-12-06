@@ -28,7 +28,7 @@ class TimelinePostResource extends JsonResource
             'reactions' => PostReactionResource::collection($this->whenLoaded('reactions')),
             'reaction_summary' => $this->when(
                 $this->relationLoaded('reactions'),
-                fn() => $this->reaction_summary
+                fn () => $this->reaction_summary
             ),
 
             'comments_count' => $this->whenCounted('comments'),
@@ -38,11 +38,11 @@ class TimelinePostResource extends JsonResource
 
             'can_edit' => $this->when(
                 Auth::check(),
-                fn() => $this->user_id === Auth::id()
+                fn () => $this->user_id === Auth::id()
             ),
             'can_delete' => $this->when(
                 Auth::check(),
-                fn() => $this->user_id === Auth::id()
+                fn () => $this->user_id === Auth::id()
             ),
         ];
     }

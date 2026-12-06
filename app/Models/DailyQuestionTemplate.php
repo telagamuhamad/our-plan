@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\QuestionGeneratorService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -79,9 +80,9 @@ class DailyQuestionTemplate extends Model
     {
         $template = static::getByDate($date);
 
-        if (!$template) {
+        if (! $template) {
             // Generate question using AI
-            $generator = app(\App\Services\QuestionGeneratorService::class);
+            $generator = app(QuestionGeneratorService::class);
 
             if ($generator->isConfigured()) {
                 // AI is available, generate real-time

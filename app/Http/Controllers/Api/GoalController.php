@@ -5,8 +5,8 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\GoalResource;
 use App\Services\GoalService;
-use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class GoalController extends Controller
 {
@@ -24,7 +24,7 @@ class GoalController extends Controller
     {
         $user = auth()->user();
 
-        if (!$user->couple) {
+        if (! $user->couple) {
             return response()->json([
                 'message' => 'Anda belum terhubung dengan pasangan.',
             ], 403);
@@ -53,7 +53,7 @@ class GoalController extends Controller
     {
         $user = auth()->user();
 
-        if (!$user->couple) {
+        if (! $user->couple) {
             return response()->json([
                 'message' => 'Anda belum terhubung dengan pasangan.',
             ], 403);
@@ -94,7 +94,7 @@ class GoalController extends Controller
     {
         $user = auth()->user();
 
-        if (!$user->couple) {
+        if (! $user->couple) {
             return response()->json([
                 'message' => 'Anda belum terhubung dengan pasangan.',
             ], 403);
@@ -103,7 +103,7 @@ class GoalController extends Controller
         try {
             $goal = $this->goalService->getGoal($id, $user->couple->id);
 
-            if (!$goal) {
+            if (! $goal) {
                 return response()->json([
                     'message' => 'Goal tidak ditemukan.',
                 ], 404);
@@ -127,7 +127,7 @@ class GoalController extends Controller
     {
         $user = auth()->user();
 
-        if (!$user->couple) {
+        if (! $user->couple) {
             return response()->json([
                 'message' => 'Anda belum terhubung dengan pasangan.',
             ], 403);
@@ -144,7 +144,7 @@ class GoalController extends Controller
         try {
             $goal = $this->goalService->getGoal($id, $user->couple->id);
 
-            if (!$goal) {
+            if (! $goal) {
                 return response()->json([
                     'message' => 'Goal tidak ditemukan.',
                 ], 404);
@@ -171,7 +171,7 @@ class GoalController extends Controller
     {
         $user = auth()->user();
 
-        if (!$user->couple) {
+        if (! $user->couple) {
             return response()->json([
                 'message' => 'Anda belum terhubung dengan pasangan.',
             ], 403);
@@ -180,7 +180,7 @@ class GoalController extends Controller
         try {
             $goal = $this->goalService->getGoal($id, $user->couple->id);
 
-            if (!$goal) {
+            if (! $goal) {
                 return response()->json([
                     'message' => 'Goal tidak ditemukan.',
                 ], 404);
@@ -206,7 +206,7 @@ class GoalController extends Controller
     {
         $user = auth()->user();
 
-        if (!$user->couple) {
+        if (! $user->couple) {
             return response()->json([
                 'message' => 'Anda belum terhubung dengan pasangan.',
             ], 403);
@@ -233,7 +233,7 @@ class GoalController extends Controller
     {
         $user = auth()->user();
 
-        if (!$user->couple) {
+        if (! $user->couple) {
             return response()->json([
                 'message' => 'Anda belum terhubung dengan pasangan.',
             ], 403);
@@ -260,7 +260,7 @@ class GoalController extends Controller
     {
         $user = auth()->user();
 
-        if (!$user->couple) {
+        if (! $user->couple) {
             return response()->json([
                 'message' => 'Anda belum terhubung dengan pasangan.',
             ], 403);
@@ -269,7 +269,7 @@ class GoalController extends Controller
         try {
             $goal = $this->goalService->getGoal($id, $user->couple->id);
 
-            if (!$goal) {
+            if (! $goal) {
                 return response()->json([
                     'message' => 'Goal tidak ditemukan.',
                 ], 404);
@@ -296,7 +296,7 @@ class GoalController extends Controller
     {
         $user = auth()->user();
 
-        if (!$user->couple) {
+        if (! $user->couple) {
             return response()->json([
                 'message' => 'Anda belum terhubung dengan pasangan.',
             ], 403);
@@ -305,7 +305,7 @@ class GoalController extends Controller
         try {
             $goal = $this->goalService->getGoal($id, $user->couple->id);
 
-            if (!$goal) {
+            if (! $goal) {
                 return response()->json([
                     'message' => 'Goal tidak ditemukan.',
                 ], 404);

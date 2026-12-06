@@ -61,12 +61,12 @@ class CoupleRepository
     {
         $couple = $this->findByInviteCode($inviteCode);
 
-        if (!$couple || $couple->user_two_id !== null) {
+        if (! $couple || $couple->user_two_id !== null) {
             return null;
         }
 
         // Prevent user from joining their own invite
-        if ((int)$couple->user_one_id === (int)$userId) {
+        if ((int) $couple->user_one_id === (int) $userId) {
             return null;
         }
 
@@ -82,14 +82,14 @@ class CoupleRepository
     {
         $couple = $this->model->find($coupleId);
 
-        if (!$couple) {
+        if (! $couple) {
             return false;
         }
 
         $updateData = [];
-        if ((int)$couple->user_one_id === (int)$userId && !$couple->user_one_confirmed_at) {
+        if ((int) $couple->user_one_id === (int) $userId && ! $couple->user_one_confirmed_at) {
             $updateData['user_one_confirmed_at'] = now();
-        } elseif ((int)$couple->user_two_id === (int)$userId && !$couple->user_two_confirmed_at) {
+        } elseif ((int) $couple->user_two_id === (int) $userId && ! $couple->user_two_confirmed_at) {
             $updateData['user_two_confirmed_at'] = now();
         }
 
@@ -113,7 +113,7 @@ class CoupleRepository
     public function activateCouple(int $coupleId): bool
     {
         $couple = $this->model->find($coupleId);
-        if (!$couple || !$couple->canBeActivated()) {
+        if (! $couple || ! $couple->canBeActivated()) {
             return false;
         }
 
@@ -145,12 +145,12 @@ class CoupleRepository
      */
     public function leaveCouple(User $user): bool
     {
-        if (!$user->couple_id) {
+        if (! $user->couple_id) {
             return false;
         }
 
         $couple = $this->model->find($user->couple_id);
-        if (!$couple) {
+        if (! $couple) {
             return false;
         }
 
@@ -172,7 +172,7 @@ class CoupleRepository
     public function deleteCouple(int $coupleId): bool
     {
         $couple = $this->model->find($coupleId);
-        if (!$couple) {
+        if (! $couple) {
             return false;
         }
 
@@ -194,6 +194,7 @@ class CoupleRepository
     private function generateUniqueCode(): string
     {
         $characters = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
         return substr(str_shuffle(str_repeat($characters, 2)), 0, 6);
     }
 

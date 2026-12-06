@@ -136,12 +136,13 @@ class Couple extends Model
      */
     public function getPartner(User $user): ?User
     {
-        if ((int)$this->user_one_id === (int)$user->id) {
+        if ((int) $this->user_one_id === (int) $user->id) {
             return $this->userTwo;
         }
-        if ((int)$this->user_two_id === (int)$user->id) {
+        if ((int) $this->user_two_id === (int) $user->id) {
             return $this->userOne;
         }
+
         return null;
     }
 
@@ -161,7 +162,7 @@ class Couple extends Model
      */
     public function isUserOne(User $user): bool
     {
-        return (int)$this->user_one_id === (int)$user->id;
+        return (int) $this->user_one_id === (int) $user->id;
     }
 
     /**
@@ -169,7 +170,7 @@ class Couple extends Model
      */
     public function isUserTwo(User $user): bool
     {
-        return (int)$this->user_two_id === (int)$user->id;
+        return (int) $this->user_two_id === (int) $user->id;
     }
 
     /**
@@ -177,7 +178,7 @@ class Couple extends Model
      */
     public function hasUser(User $user): bool
     {
-        return (int)$this->user_one_id === (int)$user->id || (int)$this->user_two_id === (int)$user->id;
+        return (int) $this->user_one_id === (int) $user->id || (int) $this->user_two_id === (int) $user->id;
     }
 
     /**
@@ -185,7 +186,7 @@ class Couple extends Model
      */
     public function activate(): bool
     {
-        if (!$this->canBeActivated()) {
+        if (! $this->canBeActivated()) {
             return false;
         }
 

@@ -5,7 +5,8 @@ namespace App\Repositories;
 use App\Models\Meeting;
 use Carbon\Carbon;
 
-class MeetingRepository {
+class MeetingRepository
+{
     protected $model;
 
     public function __construct(Meeting $model)
@@ -17,18 +18,18 @@ class MeetingRepository {
     {
         $meetings = $this->model;
 
-        if (!empty($searchTerms)) {
-            if (!empty($searchTerms['traveler_name'])) {
+        if (! empty($searchTerms)) {
+            if (! empty($searchTerms['traveler_name'])) {
                 $meetings = $meetings->whereHas('user', function ($query) use ($searchTerms) {
-                    $query->where('name', 'like', '%' . $searchTerms['traveler_name'] . '%');
+                    $query->where('name', 'like', '%'.$searchTerms['traveler_name'].'%');
                 });
             }
 
-            if (!empty($searchTerms['location'])) {
-                $meetings = $meetings->where('location', 'like', '%' . $searchTerms['location'] . '%');
+            if (! empty($searchTerms['location'])) {
+                $meetings = $meetings->where('location', 'like', '%'.$searchTerms['location'].'%');
             }
 
-            if (!empty($searchTerms['meeting_date'])) {
+            if (! empty($searchTerms['meeting_date'])) {
                 $dateNow = Carbon::now()->format('Y-m-d');
                 $meetings = $meetings->whereBetween('meeting_date', [$searchTerms['meeting_date'], $dateNow]);
             }
@@ -81,7 +82,7 @@ class MeetingRepository {
     {
         $meeting = $this->getNextMeeting();
 
-        if (!$meeting) {
+        if (! $meeting) {
             return [
                 'meeting' => null,
                 'countdown' => null,
@@ -128,6 +129,7 @@ class MeetingRepository {
         $inProgressMeetings = $allMeetings->filter(function ($meeting) use ($now) {
             $start = Carbon::parse($meeting->start_date)->startOfDay();
             $end = Carbon::parse($meeting->end_date)->endOfDay();
+
             return $now->gte($start) && $now->lte($end);
         });
 
@@ -144,6 +146,7 @@ class MeetingRepository {
         $totalDaysSpent = $completedMeetings->sum(function ($meeting) {
             $start = Carbon::parse($meeting->start_date);
             $end = Carbon::parse($meeting->end_date);
+
             return (int) $start->diffInDays($end, true) + 1; // +1 to count both start and end day
         });
 

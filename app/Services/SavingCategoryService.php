@@ -52,10 +52,11 @@ class SavingCategoryService
     public function updateCategory($id, array $payload)
     {
         $category = SavingCategory::find($id);
-        if (!$category) {
+        if (! $category) {
             return null;
         }
         $category->update($payload);
+
         return $category->fresh();
     }
 
@@ -65,7 +66,7 @@ class SavingCategoryService
     public function deleteCategory($id)
     {
         $category = SavingCategory::find($id);
-        if (!$category) {
+        if (! $category) {
             return false;
         }
 

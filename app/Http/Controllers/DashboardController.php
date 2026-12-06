@@ -26,7 +26,7 @@ class DashboardController extends Controller
         }
 
         return view('dashboard', [
-            'countdown' => $countdown
+            'countdown' => $countdown,
         ]);
     }
 }

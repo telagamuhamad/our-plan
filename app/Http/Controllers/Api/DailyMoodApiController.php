@@ -28,7 +28,7 @@ class DailyMoodApiController extends Controller
         $user = Auth::user();
         $couple = $user?->couple;
 
-        if (!$couple || !$couple->isActive()) {
+        if (! $couple || ! $couple->isActive()) {
             return response()->json([
                 'success' => false,
                 'message' => 'Anda belum memiliki pasangan aktif',
@@ -77,7 +77,7 @@ class DailyMoodApiController extends Controller
         $user = Auth::user();
         $couple = $user?->couple;
 
-        if (!$couple || !$couple->isActive()) {
+        if (! $couple || ! $couple->isActive()) {
             return response()->json([
                 'success' => false,
                 'message' => 'Anda belum memiliki pasangan aktif',
@@ -101,7 +101,7 @@ class DailyMoodApiController extends Controller
         $user = Auth::user();
         $couple = $user?->couple;
 
-        if (!$couple || !$couple->isActive()) {
+        if (! $couple || ! $couple->isActive()) {
             return response()->json([
                 'success' => false,
                 'message' => 'Anda belum memiliki pasangan aktif',
@@ -147,7 +147,7 @@ class DailyMoodApiController extends Controller
         try {
             $mood = $this->service->findMoodForUser($id, Auth::id());
 
-            if (!$mood) {
+            if (! $mood) {
                 return response()->json([
                     'success' => false,
                     'message' => 'Mood check-in tidak ditemukan',
@@ -177,7 +177,7 @@ class DailyMoodApiController extends Controller
         try {
             $mood = $this->service->findMoodForUser($id, Auth::id());
 
-            if (!$mood) {
+            if (! $mood) {
                 return response()->json([
                     'success' => false,
                     'message' => 'Mood check-in tidak ditemukan',

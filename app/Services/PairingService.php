@@ -43,7 +43,7 @@ class PairingService
 
         $couple = $this->repository->findByInviteCode($inviteCode);
 
-        if (!$couple) {
+        if (! $couple) {
             throw new Exception('Kode undangan tidak valid.');
         }
 
@@ -51,13 +51,13 @@ class PairingService
             throw new Exception('Kode undangan ini sudah digunakan.');
         }
 
-        if ((int)$couple->user_one_id === (int)$user->id) {
+        if ((int) $couple->user_one_id === (int) $user->id) {
             throw new Exception('Anda tidak bisa bergabung dengan undangan sendiri.');
         }
 
         $updatedCouple = $this->repository->joinCouple($inviteCode, $user->id);
 
-        if (!$updatedCouple) {
+        if (! $updatedCouple) {
             throw new Exception('Gagal bergabung dengan pasangan.');
         }
 
@@ -76,11 +76,11 @@ class PairingService
     {
         $couple = $this->repository->getCoupleWithUsers($coupleId);
 
-        if (!$couple) {
+        if (! $couple) {
             throw new Exception('Pasangan tidak ditemukan.');
         }
 
-        if (!$couple->hasUser($user)) {
+        if (! $couple->hasUser($user)) {
             throw new Exception('Anda tidak memiliki akses ke pasangan ini.');
         }
 
@@ -90,7 +90,7 @@ class PairingService
 
         $result = $this->repository->confirmPairing($coupleId, $user->id);
 
-        if (!$result) {
+        if (! $result) {
             throw new Exception('Gagal mengkonfirmasi pasangan.');
         }
 
@@ -104,7 +104,7 @@ class PairingService
     {
         $couple = $this->repository->findByUserWithUsers($user);
 
-        if (!$couple) {
+        if (! $couple) {
             return null;
         }
 
@@ -118,7 +118,7 @@ class PairingService
             'user_two_id' => $couple->user_two_id,
             'partner' => $couple->getPartner($user),
             'is_user_one' => $couple->isUserOne($user),
-            'can_confirm' => !$this->hasUserConfirmed($couple, $user),
+            'can_confirm' => ! $this->hasUserConfirmed($couple, $user),
             'both_confirmed' => $couple->canBeActivated(),
         ];
     }
@@ -130,7 +130,7 @@ class PairingService
      */
     public function leaveCouple(User $user): bool
     {
-        if (!$user->couple_id) {
+        if (! $user->couple_id) {
             throw new Exception('Anda tidak terhubung dengan pasangan manapun.');
         }
 
@@ -143,6 +143,7 @@ class PairingService
     public function userBelongsToCouple(User $user, int $coupleId): bool
     {
         $couple = $this->repository->findByUser($user);
+
         return $couple && $couple->id === $coupleId;
     }
 
@@ -151,12 +152,13 @@ class PairingService
      */
     protected function hasUserConfirmed(Couple $couple, User $user): bool
     {
-        if ((int)$couple->user_one_id === (int)$user->id) {
+        if ((int) $couple->user_one_id === (int) $user->id) {
             return $couple->hasUserOneConfirmed();
         }
-        if ((int)$couple->user_two_id === (int)$user->id) {
+        if ((int) $couple->user_two_id === (int) $user->id) {
             return $couple->hasUserTwoConfirmed();
         }
+
         return false;
     }
 
