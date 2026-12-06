@@ -102,7 +102,7 @@ class Saving extends Model
             return 0;
         }
 
-        return $now->diffInDays($targetDate, false);
+        return (int) $now->diffInDays($targetDate, false);
     }
 
     /**
@@ -141,8 +141,8 @@ class Saving extends Model
             return null;
         }
 
-        $monthsRemaining = $now->diffInMonths($targetDate);
-        $daysRemaining = $now->diffInDays($targetDate);
+        $monthsRemaining = (int) $now->diffInMonths($targetDate, true);
+        $daysRemaining = (int) $now->diffInDays($targetDate, true);
 
         // Use months if >= 1 month, otherwise use days as fraction of month
         if ($monthsRemaining >= 1) {
@@ -226,7 +226,7 @@ class Saving extends Model
         }
 
         $diff = $now->diff($target);
-        $totalSeconds = $target->diffInSeconds($now);
+        $totalSeconds = (int) $target->diffInSeconds($now, true);
 
         return [
             'is_overdue' => false,

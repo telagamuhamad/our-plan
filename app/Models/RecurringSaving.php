@@ -103,8 +103,8 @@ class RecurringSaving extends Model
             if ($now->gte($end)) return 100;
             if ($now->lte($start)) return 0;
 
-            $total = $end->diffInDays($start);
-            $elapsed = $now->diffInDays($start);
+            $total = (int) $end->diffInDays($start, true);
+            $elapsed = (int) $now->diffInDays($start, true);
 
             return min(100, round(($elapsed / $total) * 100));
         }

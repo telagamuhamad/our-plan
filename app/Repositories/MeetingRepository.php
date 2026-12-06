@@ -144,7 +144,7 @@ class MeetingRepository {
         $totalDaysSpent = $completedMeetings->sum(function ($meeting) {
             $start = Carbon::parse($meeting->start_date);
             $end = Carbon::parse($meeting->end_date);
-            return $start->diffInDays($end) + 1; // +1 to count both start and end day
+            return (int) $start->diffInDays($end, true) + 1; // +1 to count both start and end day
         });
 
         // This month meetings

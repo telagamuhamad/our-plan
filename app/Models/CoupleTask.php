@@ -79,7 +79,7 @@ class CoupleTask extends Model
     public function isDueSoon(): bool
     {
         return $this->due_date &&
-               $this->due_date->diffInDays(now()) <= 3 &&
+               (int) $this->due_date->diffInDays(now(), true) <= 3 &&
                $this->due_date->isFuture() &&
                !$this->is_completed;
     }

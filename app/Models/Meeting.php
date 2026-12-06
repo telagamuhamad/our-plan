@@ -104,7 +104,7 @@ class Meeting extends Model
 
         // Calculate countdown
         $diff = $now->diff($start);
-        $totalSeconds = $start->diffInSeconds($now);
+        $totalSeconds = (int) $start->diffInSeconds($now, true);
 
         return [
             'is_in_progress' => false,

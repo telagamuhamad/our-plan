@@ -93,7 +93,7 @@ class MissingYouService
         }
 
         $availableAt = $oldestRecent->created_at->addHour();
-        $secondsRemaining = now()->diffInSeconds($availableAt, false);
+        $secondsRemaining = (int) now()->diffInSeconds($availableAt, false);
 
         return $secondsRemaining > 0 ? $secondsRemaining : 0;
     }
