@@ -1,0 +1,159 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/plus-jakarta-sans';
+@import '@fontsource-variable/fraunces';
+
+/*
+ * Design token Our Plan (REVAMP_PLAN.md bagian 5).
+ * Nilai warna hanya didefinisikan di sini; kontrasnya diuji di tokens.test.ts.
+ * Tema diatur lewat atribut data-theme di <html> (light | dark).
+ */
+:root {
+    color-scheme: light;
+    --bg: #fbf7f2;
+    --surface: #ffffff;
+    --surface-2: #f4ede5;
+    --border: #eae1d7;
+    --text: #2b2523;
+    --text-muted: #6f645e;
+    /* Plan awal #d9776a hanya 2.9:1 di atas --bg; digelapkan sedikit agar ikon/aksen ≥ 3:1. */
+    --primary: #c8645a;
+    /* Untuk TEKS berwarna primary dan latar tombol utama (teks putih): ≥ 4.5:1. */
+    --primary-strong: #ad4f45;
+    --on-primary: #ffffff;
+    --primary-soft: #f8e3de;
+    --on-primary-soft: #8f3f36;
+    --accent: #7fa38a;
+    --accent-2: #e9b872;
+    --danger: #b8472f;
+    --shadow-card: 0 1px 2px rgb(43 37 35 / 0.04), 0 4px 16px rgb(43 37 35 / 0.06);
+    --card-ring: transparent;
+}
+
+[data-theme='dark'] {
+    color-scheme: dark;
+    --bg: #1c1917;
+    --surface: #262220;
+    --surface-2: #2f2a27;
+    --border: #3a3431;
+    --text: #f3ede7;
+    --text-muted: #a89e97;
+    --primary: #e8907f;
+    --primary-strong: #e8907f;
+    --on-primary: #2b2523;
+    --primary-soft: #4a2e29;
+    --on-primary-soft: #f6c9bf;
+    --accent: #93b89e;
+    --accent-2: #e2b66f;
+    --danger: #e06c52;
+    /* Mode gelap: border halus, bukan bayangan. */
+    --shadow-card: none;
+    --card-ring: var(--border);
+}
+
+/* Varian dark: mengikuti data-theme (bisa dipilih manual), bukan hanya media query. */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+@theme {
+    --color-bg: var(--bg);
+    --color-surface: var(--surface);
+    --color-surface-2: var(--surface-2);
+    --color-border: var(--border);
+    --color-text: var(--text);
+    --color-muted: var(--text-muted);
+    --color-primary: var(--primary);
+    --color-primary-strong: var(--primary-strong);
+    --color-on-primary: var(--on-primary);
+    --color-primary-soft: var(--primary-soft);
+    --color-on-primary-soft: var(--on-primary-soft);
+    --color-accent: var(--accent);
+    --color-accent-2: var(--accent-2);
+    --color-danger: var(--danger);
+
+    --color-mood-happy: #f2c14e;
+    --color-mood-calm: #8fbfb0;
+    --color-mood-okay: #b8ada4;
+    --color-mood-tired: #a3a0c8;
+    --color-mood-sad: #7fa0c8;
+    --color-mood-upset: #d98068;
+    --color-mood-miss: #e89aae;
+
+    --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Fraunces Variable', ui-serif, Georgia, serif;
+
+    --text-hero: 2.5rem;
+    --text-hero--line-height: 1.1;
+
+    --radius-card: 20px;
+    --radius-control: 14px;
+
+    --shadow-card: var(--shadow-card);
+
+    --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+    html {
+        background: var(--bg);
+        color: var(--text);
+        -webkit-text-size-adjust: 100%;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+        min-height: 100dvh;
+        font-family: var(--font-sans);
+        font-size: 1rem;
+        line-height: 1.55;
+        background: var(--bg);
+        overscroll-behavior-y: none;
+        -webkit-font-smoothing: antialiased;
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--primary);
+        outline-offset: 2px;
+    }
+
+    input,
+    select,
+    textarea {
+        /* 16px mencegah zoom otomatis iOS saat input difokus. */
+        font-size: 1rem;
+    }
+}
+
+@utility pt-safe {
+    padding-top: max(env(safe-area-inset-top), 0.75rem);
+}
+
+@utility pb-safe {
+    padding-bottom: env(safe-area-inset-bottom);
+}
+
+@utility tabular {
+    font-variant-numeric: tabular-nums;
+}
+
+@utility card-ring {
+    box-shadow: var(--shadow-card), inset 0 0 0 1px var(--card-ring);
+}
+
+@keyframes shimmer {
+    from {
+        background-position: 200% 0;
+    }
+    to {
+        background-position: -200% 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}

@@ -95,7 +95,8 @@ class CoupleController extends Controller
 
         $data = $request->validate([
             'name' => ['sometimes', 'nullable', 'string', 'max:100'],
-            'together_since' => ['sometimes', 'nullable', 'date_format:Y-m-d', 'before_or_equal:today'],
+            // "Hari ini" menurut zona waktu user, bukan UTC server.
+            'together_since' => ['sometimes', 'nullable', 'date_format:Y-m-d', 'before_or_equal:'.$request->user()->localToday()->toDateString()],
         ]);
 
         $couple->update($data);

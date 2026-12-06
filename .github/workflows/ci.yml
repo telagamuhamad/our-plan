@@ -71,3 +71,31 @@ jobs:
 
       - name: composer audit
         run: composer audit
+
+  frontend:
+    name: TypeScript + Vitest + build + npm audit (Node 22.23.4)
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # Versi Node dikunci di .nvmrc (22.23.4), sama dengan engines + engine-strict.
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Tests (Vitest)
+        run: npm test
+
+      - name: Build (Vite + service worker)
+        run: npm run build
+
+      - name: npm audit (runtime dependencies)
+        run: npm audit --omit=dev --audit-level=high

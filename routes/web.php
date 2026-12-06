@@ -37,6 +37,10 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
+// PWA baru (React). Semua rute di bawah /app dilayani satu shell; routing di klien.
+// Tinggal di /app selama versi Blade lama masih dipakai (dipindah ke / di Fase 5).
+Route::view('/app/{path?}', 'app')->where('path', '.*')->name('spa');
+
 Route::get('/', function () {
     return view('welcome');
 })->name('home');

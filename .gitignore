@@ -2,6 +2,12 @@
 /node_modules
 /public/build
 /public/hot
+# Service worker hasil build (vite-plugin-pwa)
+/public/sw.js
+/public/sw.js.map
+/public/workbox-*.js
+/public/workbox-*.js.map
+/dev-dist
 /public/storage
 /storage/*.key
 /vendor

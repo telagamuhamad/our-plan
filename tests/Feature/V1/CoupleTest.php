@@ -80,6 +80,10 @@ it('updates name and together_since and counts the days in my timezone', functio
         ->assertJsonPath('data.days_together', 7);
 
     $this->patchJson('/api/v1/couple', ['together_since' => '2099-01-01'])->assertJsonValidationErrors('together_since');
+
+    // "Hari ini" menurut zona user: 7 Des sudah boleh di Tokyo walau di UTC masih 6 Des, 8 Des belum.
+    $this->patchJson('/api/v1/couple', ['together_since' => '2026-12-07'])->assertOk()->assertJsonPath('data.days_together', 1);
+    $this->patchJson('/api/v1/couple', ['together_since' => '2026-12-08'])->assertJsonValidationErrors('together_since');
 });
 
 it('unpairs both users', function () {

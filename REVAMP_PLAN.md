@@ -12,7 +12,8 @@ _Terakhir diperbarui: 6 Desember 2026_
 | Runtime & framework | ✅ Selesai | Laravel 13.45, PHP 8.4.27 (phpenv), Node 22.23.4 (nvm), MySQL 8.4.13 (WSL), Sanctum 4, PHPUnit 12, Vite 8. Commit `d293dd2` di `revamp-new` |
 | Fase 0: Fondasi | ✅ Selesai | Pest + factory + seeder demo, 3 bug lama, env queue/locale/UTC, test isolasi couple (19 kebocoran tercatat untuk Fase 1), Scramble `/docs/api`, CI, Pint seluruh repo. Tersisa hanya persiapan server sebelum merge ke `main` |
 | Fase 1: API v1 inti | ✅ Selesai | 1a isolasi data, 1b notifikasi string + uang integer, 1c media privat + WebP, 1d fondasi v1 (auth/me/couple, Sanctum SPA), 1e 89 endpoint fitur + Policy, 1f `GET /v1/home`. 229 test hijau. `/api` lama tetap hidup |
-| Fase 2–6 | ⬜ Belum mulai | |
+| Fase 2: Kerangka PWA | ✅ Selesai | React 19 + TS + Vite 8 + Tailwind 4 di `/app`, design token terang/gelap (kontras diuji), 9 komponen dasar, bottom nav + side rail, auth/pairing/onboarding, manifest + ikon + service worker. 243 test backend + 63 test frontend hijau. Dicek di browser: daftar → pairing dua akun → onboarding → beranda |
+| Fase 3–6 | ⬜ Belum mulai | |
 
 ---
 
@@ -354,12 +355,17 @@ Mode terang memakai krem hangat, bukan putih murni. Mode gelap memakai cokelat-a
 | `--surface-2` | `#F4EDE5` | `#2F2A27` | input, chip, latar sekunder |
 | `--border` | `#EAE1D7` | `#3A3431` | garis tipis |
 | `--text` | `#2B2523` | `#F3EDE7` | teks utama |
-| `--text-muted` | `#7A6F69` | `#A89E97` | teks sekunder |
-| `--primary` | `#D9776A` terracotta-rose | `#E8907F` | tombol utama, aksen cinta |
+| `--text-muted` | `#6F645E` | `#A89E97` | teks sekunder |
+| `--primary` | `#C8645A` terracotta-rose | `#E8907F` | ikon, aksen cinta, teks besar |
+| `--primary-strong` | `#AD4F45` | `#E8907F` | latar tombol utama, teks berwarna primary |
+| `--on-primary` | `#FFFFFF` | `#2B2523` | teks di atas tombol utama |
 | `--primary-soft` | `#F8E3DE` | `#4A2E29` | latar tombol sekunder, highlight |
+| `--on-primary-soft` | `#8F3F36` | `#F6C9BF` | teks di atas `primary-soft` |
 | `--accent` | `#7FA38A` sage | `#93B89E` | progres, sukses, tabungan |
 | `--accent-2` | `#E9B872` madu | `#E2B66F` | countdown, tanggal spesial |
-| `--danger` | `#C8553D` | `#E06C52` | hapus, error |
+| `--danger` | `#B8472F` | `#E06C52` | hapus, error |
+
+> Diubah saat Fase 2: `#D9776A` di atas krem hanya 2,9:1, jadi primary light digelapkan dan ditambah `primary-strong` / `on-primary` / `on-primary-soft`. `text-muted` dan `danger` light ikut digelapkan. Semua pasangan teks diuji otomatis (`resources/js/styles/tokens.test.ts`, ≥ 4.5:1; ikon dan teks besar ≥ 3:1). Aturan: teks berwarna primary memakai `text-primary-strong`.
 
 - Warna mood (lembut, tidak neon): senang `#F2C14E` · tenang `#8FBFB0` · biasa `#B8ADA4` · capek `#A3A0C8` · sedih `#7FA0C8` · kesal `#D98068` · kangen `#E89AAE`.
 - Kontras teks memenuhi WCAG AA (≥ 4.5:1), divalidasi saat token difinalkan.
@@ -536,13 +542,32 @@ Dikerjakan per bagian, masing-masing satu commit dan bisa di-review sendiri:
 **Selesai bila:** semua test isolasi couple hijau (termasuk 19 kasus di group `isolation-leak`; `KNOWN_LEAKS` kosong dan group exclude di `phpunit.xml` dihapus) dan setiap endpoint v1 punya feature test. ✅ Terpenuhi (229 test hijau; `tests/Feature/V1`: 119 test, termasuk 56 kasus isolasi v1)
 
 ### Fase 2: Kerangka PWA dan design system
-- [ ] Setup React + TS + Vite + Tailwind v4 di `resources/js`, satu Blade shell, route catch-all
-- [ ] Design token (light/dark), font, komponen dasar: Button, Card, Sheet, Input, Chip, Avatar, EmptyState, Skeleton, Toast
-- [ ] Bottom nav + safe area + transisi halaman
-- [ ] Layar auth, pairing, dan onboarding (termasuk set `together_since` dan timezone)
-- [ ] Manifest, ikon, service worker, panduan instalasi iOS/Android
+- [x] Setup React + TS + Vite + Tailwind v4 di `resources/js`, satu Blade shell, route catch-all
+  - PWA dilayani di **`/app`** (`resources/views/app.blade.php`, route `spa` di `routes/web.php`), karena Blade lama masih memakai `/` sampai Fase 5. Setelah Blade lama dihapus, PWA bisa dipindah ke `/`
+  - React 19, React Router 8 (lazy per halaman), TanStack Query 5, Zustand, React Hook Form + Zod 4, Radix Dialog, Motion, lucide, date-fns. Bundle dipecah: login ± 190 KB gzip (react, ui, data, main)
+  - `npm run typecheck`, `npm test` (Vitest + Testing Library), `npm run build`. CI punya job `frontend` (Node dari `.nvmrc`, typecheck, test, build, `npm audit --omit=dev`)
+  - Asset Blade lama (`resources/js/app.js`, `bootstrap.js`, `resources/css/app.css`) dihapus; layout lama memakai Bootstrap CDN, bukan Vite
+- [x] Design token (light/dark), font, komponen dasar: Button, Card, Sheet, Input, Chip, Avatar, EmptyState, Skeleton, Toast
+  - Token di `resources/js/styles/app.css` (CSS variable + `@theme` Tailwind), tema dipilih di tab Kita (otomatis / terang / gelap) dan diterapkan sebelum render (tanpa kedip). Font self-hosted: Plus Jakarta Sans + Fraunces (subset latin)
+  - Sheet bisa ditarik ke bawah untuk menutup; Toast memakai store global (`toast.success/error/info`); semua animasi menghormati "reduce motion"
+- [x] Bottom nav + safe area + transisi halaman
+  - 5 tab (Beranda, Momen, Rencana, Tabungan, Kita), side rail di layar ≥ md, `viewport-fit=cover` + padding `env(safe-area-inset-*)`. Momen/Rencana/Tabungan masih placeholder dengan link ke versi lama (`/dashboard`)
+- [x] Layar auth, pairing, dan onboarding (termasuk set `together_since` dan timezone)
+  - Login (email/username), daftar (timezone terdeteksi otomatis), lupa/reset password (`FRONTEND_URL` default `APP_URL/app`). Alur dikendalikan tahap: guest → pairing → onboarding → app; `?next=` dijaga dari open redirect, dan tidak dipakai setelah Keluar
+  - Pairing: buat kode (salin/bagikan), masukkan kode, konfirmasi dua sisi; layar menunggu memperbarui diri tiap 5 detik
+  - Onboarding: zona waktu (WIB/WITA/WIT + lainnya), tanggal jadian + nama berdua (bisa dilewati), panduan pasang. Bisa diubah lagi di tab Kita
+  - Backend: `together_since` sekarang divalidasi terhadap "hari ini" menurut timezone user (dulu memakai tanggal server UTC)
+- [x] Manifest, ikon, service worker, panduan instalasi iOS/Android
+  - `public/manifest.webmanifest` (scope `/app/`), ikon dari `public/icons/icon.svg` lewat `npm run icons` (termasuk maskable + apple-touch-icon)
+  - Service worker (`vite-plugin-pwa`, Workbox) di `/sw.js` dengan scope `/app/`: precache asset build, shell `/app` network-first dengan cadangan offline, `GET /api/v1/*` network-first, `/media/*` cache-first. Cache data pribadi dihapus saat Keluar. Versi baru → toast "Muat ulang"
+  - Panduan pasang per platform: tombol instal di Android/Chrome, langkah Safari di iOS, catatan untuk browser lain di iOS
 
-**Selesai bila:** app bisa dipasang di HP kalian berdua, login, dan pairing.
+**Selesai bila:** app bisa dipasang di HP kalian berdua, login, dan pairing. ✅ Terpenuhi di lingkungan lokal (alur daftar → pairing → onboarding → beranda dicek di browser). Pemasangan di HP butuh HTTPS, jadi baru bisa dicoba setelah deploy (lihat catatan di bawah)
+
+Catatan dan sisa pekerjaan:
+- **Sebelum merge ke `main`:** `deploy.yml` belum menjalankan `npm ci && npm run build`, jadi `/app` akan error 500 di production (manifest Vite tidak ada). Tambahkan langkah build (atau build di CI lalu kirim `public/build` + `public/sw.js`) di Fase 6 atau sebelum merge. Isi juga `SANCTUM_STATEFUL_DOMAINS` dengan domain production
+- Service worker belum bisa diverifikasi di browser pane dev (pane menolak semua registrasi SW); konfigurasinya diuji lewat build. Cek ulang di Chrome Android / Safari iOS setelah deploy HTTPS
+- Ditunda: E2E Playwright, splash screen iOS, optimasi ukuran `motion` (LazyMotion), semuanya di Fase 6
 
 ### Fase 3: Fitur harian (paling sering dibuka)
 - [ ] Beranda lengkap (dual clock, countdown, mood 1-tap, pertanyaan hari ini, momen terbaru)

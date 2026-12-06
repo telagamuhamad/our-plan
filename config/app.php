@@ -11,7 +11,8 @@ return [
     'url' => env('APP_URL', 'http://localhost'),
 
     // Alamat PWA (dipakai di link email, mis. reset password). Satu domain dengan API.
-    'frontend_url' => env('FRONTEND_URL', env('APP_URL', 'http://localhost')),
+    // Alamat PWA (dipakai di link reset password). Default: APP_URL/app.
+    'frontend_url' => env('FRONTEND_URL', rtrim((string) env('APP_URL', 'http://localhost'), '/').'/app'),
 
     /*
     | Zona waktu aplikasi kini env-driven (APP_TIMEZONE, default UTC).

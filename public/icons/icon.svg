@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Ikon Our Plan: hati krem dengan dua titik yang dihubungkan garis putus-putus (dua kota, satu hati).
+       Latar penuh (full-bleed) supaya aman dipakai sebagai ikon maskable; isi berada di zona aman 80%. -->
+  <rect width="512" height="512" fill="#D9776A"/>
+  <path d="M256 396c-6 0-150-82-150-184 0-52 38-90 86-90 28 0 50 14 64 36 14-22 36-36 64-36 48 0 86 38 86 90 0 102-144 184-150 184Z" fill="#FBF7F2"/>
+  <circle cx="206" cy="224" r="20" fill="#D9776A"/>
+  <circle cx="306" cy="224" r="20" fill="#D9776A"/>
+  <path d="M226 224h60" stroke="#D9776A" stroke-width="10" stroke-linecap="round" stroke-dasharray="2 16"/>
+</svg>
