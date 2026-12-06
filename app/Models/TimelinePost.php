@@ -2,13 +2,15 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToCouple;
+use App\Support\Media\MediaStorage;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class TimelinePost extends Model
 {
-    use HasFactory, SoftDeletes;
+    use BelongsToCouple, HasFactory, SoftDeletes;
 
     /**
      * The attributes that are mass assignable.
@@ -21,8 +23,12 @@ class TimelinePost extends Model
         'post_type',
         'content',
         'attachment_path',
+        'thumb_path',
+        'width',
+        'height',
         'attachment_mime_type',
         'attachment_size_bytes',
+        'duration_ms',
         'posted_at',
     ];
 
@@ -34,7 +40,15 @@ class TimelinePost extends Model
     protected $casts = [
         'posted_at' => 'datetime',
         'attachment_size_bytes' => 'integer',
+        'width' => 'integer',
+        'height' => 'integer',
+        'duration_ms' => 'integer',
     ];
+
+    public function resolveCoupleIdFromOwner(): ?int
+    {
+        return static::coupleIdOf(User::class, $this->user_id);
+    }
 
     /**
      * The accessors to append to the model's array form.
@@ -136,7 +150,19 @@ class TimelinePost extends Model
             return null;
         }
 
-        return asset('storage/'.$this->attachment_path);
+        return app(MediaStorage::class)->url($this->attachment_path);
+    }
+
+    /**
+     * Signed URL thumbnail foto (null untuk teks dan voice note).
+     */
+    public function getThumbUrlAttribute(): ?string
+    {
+        if ($this->post_type !== 'photo' || ! $this->hasAttachment()) {
+            return null;
+        }
+
+        return app(MediaStorage::class)->url($this->thumb_path ?? $this->attachment_path);
     }
 
     /**

@@ -22,42 +22,14 @@ use Laravel\Sanctum\Sanctum;
 | couple B diberi penanda RAHASIA_B supaya kebocoran di endpoint daftar
 | mudah dideteksi tanpa bergantung pada bentuk JSON.
 |
-| Endpoint yang saat ini MASIH BOCOR diberi group 'isolation-leak' dan
-| dikecualikan dari run default lewat phpunit.xml, supaya suite tetap hijau.
-| Jalankan `php artisan test --group=isolation-leak` untuk melihatnya gagal.
-| Di Fase 1, setiap perbaikan harus menghapus key-nya dari KNOWN_LEAKS.
+| Fase 0 menemukan 19 endpoint bocor (Meeting, Travel, Tabungan). Sejak
+| Fase 1 semuanya tertutup lewat kolom couple_id + CoupleScope
+| (App\Models\Concerns\BelongsToCouple) dan middleware
+| couple.legacy-resources untuk route lama.
 |
 */
 
 const RAHASIA_B = 'RAHASIA-COUPLE-B';
-
-/**
- * Key test yang diketahui masih bocor (diisi dari hasil run, bukan tebakan).
- */
-const KNOWN_LEAKS = [
-    // Meeting: tidak punya couple_id, hanya travelling_user_id, dan tidak dicek sama sekali.
-    'GET meetings.index',
-    'GET meetings.countdown',
-    'GET meetings.show',
-    'GET meetings.feedback.index',
-    'DELETE meetings.destroy',
-    'PUT meetings.update',
-    // Travel (+ foto & jurnal): kepemilikan hanya lewat meeting_id.
-    'GET travels.index',
-    'GET travels.show',
-    'GET travels.photos.index',
-    'GET travels.journals.index',
-    'DELETE travels.destroy',
-    'PUT travels.update',
-    'PATCH travels.complete-travel',
-    // Tabungan: repository mengambil semua baris tanpa filter user/couple.
-    'GET savings.index',
-    'GET savings.show',
-    'DELETE savings.destroy',
-    'PUT savings.update',
-    'POST savings.transactions.store',
-    'POST savings.transfer',
-];
 
 beforeEach(function () {
     $a = Couple::factory()->create();
@@ -96,20 +68,15 @@ beforeEach(function () {
 
     $this->me = $a->userOne;
     $this->mySaving = Saving::factory()->create(['user_id' => $this->me->id]);
+    $myMeeting = Meeting::factory()->create(['travelling_user_id' => $this->me->id]);
+    $this->myTravel = Travel::factory()->create(['meeting_id' => $myMeeting->id]);
 
     Sanctum::actingAs($this->me);
 });
 
-/**
- * Daftarkan satu test; tandai sebagai kebocoran yang diketahui bila perlu.
- */
 function isolationCase(string $key, Closure $body): void
 {
-    $test = it("isolates couple data: {$key}", $body);
-
-    if (in_array($key, KNOWN_LEAKS, true)) {
-        $test->group('isolation-leak');
-    }
+    it("isolates couple data: {$key}", $body);
 }
 
 /*
@@ -187,6 +154,11 @@ $mutations = [
         fn ($b) => (string) Saving::find($b['saving']->id)?->current_amount === (string) $b['saving']->current_amount],
     'POST savings.transfer' => ['POST', fn ($b) => '/api/savings/transfer', 'transfer',
         fn ($b) => (string) Saving::find($b['saving']->id)?->current_amount === (string) $b['saving']->current_amount],
+    // FK di body yang menunjuk data couple lain juga ditolak.
+    'POST savings.transfer (into foreign saving)' => ['POST', fn ($b) => '/api/savings/transfer', 'transfer-into-foreign',
+        fn ($b) => (string) Saving::find($b['saving']->id)?->current_amount === (string) $b['saving']->current_amount],
+    'PUT travels.update (own travel → foreign meeting)' => ['PUT', 'my-travel', 'move-to-foreign-meeting',
+        fn ($b) => Travel::where('meeting_id', $b['meeting']->id)->count() === 1],
     'DELETE recurring-savings.destroy' => ['DELETE', fn ($b) => "/api/recurring-savings/{$b['recurring']->id}", [],
         fn ($b) => RecurringSaving::whereKey($b['recurring']->id)->exists()],
     'POST recurring-savings.pause' => ['POST', fn ($b) => "/api/recurring-savings/{$b['recurring']->id}/pause", [],
@@ -221,15 +193,33 @@ $mutations = [
 
 foreach ($mutations as $key => [$method, $uri, $payload, $untouched]) {
     isolationCase($key, function () use ($method, $uri, $payload, $untouched) {
-        if ($payload === 'transfer') {
-            $payload = [
+        $payload = match ($payload) {
+            'transfer' => [
                 'source_saving_id' => $this->b['saving']->id,
                 'target_saving_id' => $this->mySaving->id,
                 'amount' => 1,
-            ];
-        }
+            ],
+            'transfer-into-foreign' => [
+                'source_saving_id' => $this->mySaving->id,
+                'target_saving_id' => $this->b['saving']->id,
+                'amount' => 1,
+            ],
+            'move-to-foreign-meeting' => [
+                'destination' => 'DIUBAH',
+                'meeting_id' => $this->b['meeting']->id,
+            ],
+            default => $payload,
+        };
 
-        $response = $this->json($method, $uri($this->b), $payload);
+        $uri = $uri === 'my-travel'
+            ? "/api/travels/update/{$this->myTravel->id}"
+            : $uri($this->b);
+
+        $response = $this->json($method, $uri, $payload);
+
+        // Cek isi database tanpa user login, supaya CoupleScope tidak ikut
+        // menyembunyikan data couple B dari pengecekan ini.
+        auth()->forgetGuards();
 
         expect($response->status())->toBeIn([403, 404])
             ->and($untouched($this->b))->toBeTrue();

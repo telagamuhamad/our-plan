@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToCouple;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -9,7 +10,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class RecurringSaving extends Model
 {
-    use HasFactory, SoftDeletes;
+    use BelongsToCouple, HasFactory, SoftDeletes;
 
     protected $fillable = [
         'saving_id',
@@ -29,8 +30,9 @@ class RecurringSaving extends Model
     ];
 
     protected $casts = [
-        'amount' => 'decimal:2',
-        'total_deposited_amount' => 'decimal:2',
+        // Uang: rupiah utuh (integer), lihat migration convert_money_columns_to_integer.
+        'amount' => 'integer',
+        'total_deposited_amount' => 'integer',
         'start_date' => 'date',
         'next_run_date' => 'date',
         'last_run_date' => 'date',
@@ -193,5 +195,13 @@ class RecurringSaving extends Model
             'total_deposits' => $this->total_deposits + 1,
             'total_deposited_amount' => $this->total_deposited_amount + $this->amount,
         ]);
+    }
+
+    /**
+     * Couple pemilik data bila dibuat tanpa user login (saving_id, lalu user_id).
+     */
+    public function resolveCoupleIdFromOwner(): ?int
+    {
+        return static::coupleIdOf(Saving::class, $this->saving_id) ?? static::coupleIdOf(User::class, $this->user_id);
     }
 }

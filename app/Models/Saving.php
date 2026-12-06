@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToCouple;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -9,7 +10,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Saving extends Model
 {
-    use HasFactory, SoftDeletes;
+    use BelongsToCouple, HasFactory, SoftDeletes;
 
     protected $table = 'savings';
 
@@ -26,8 +27,9 @@ class Saving extends Model
     ];
 
     protected $casts = [
-        'target_amount' => 'decimal:2',
-        'current_amount' => 'decimal:2',
+        // Uang: rupiah utuh (integer), lihat migration convert_money_columns_to_integer.
+        'target_amount' => 'integer',
+        'current_amount' => 'integer',
         'is_shared' => 'boolean',
         'target_date' => 'date',
         'completed_at' => 'datetime',
@@ -252,45 +254,25 @@ class Saving extends Model
     }
 
     /**
-     * Scope ke tabungan yang boleh dilihat user: milik dia, milik pasangannya,
-     * atau tabungan bersama (user_id NULL, konvensi lama aplikasi ini).
-     *
-     * Catatan: tabungan dengan user_id NULL belum terikat ke couple tertentu.
-     * Itu diselesaikan di Fase 1 lewat kolom couple_id + backfill.
+     * Scope ke tabungan couple milik user (eksplisit, untuk kode yang juga
+     * jalan tanpa user login, mis. pengecekan overdue dari command).
+     * Saat ada user login, CoupleScope sudah membatasi hal yang sama.
      */
     public function scopeVisibleTo($query, User $user)
     {
-        $ids = static::visibleOwnerIds($user);
+        if ($user->couple_id === null) {
+            return $query->whereRaw('1 = 0');
+        }
 
-        return $query->where(function ($q) use ($ids) {
-            $q->whereIn('user_id', $ids)->orWhereNull('user_id');
-        });
+        return $query->where($this->qualifyColumn('couple_id'), $user->couple_id);
     }
 
     /**
-     * Apakah tabungan ini boleh diakses oleh user (lihat scopeVisibleTo).
+     * Apakah tabungan ini milik couple user.
      */
     public function isVisibleTo(User $user): bool
     {
-        return $this->user_id === null
-            || in_array((int) $this->user_id, static::visibleOwnerIds($user), true);
-    }
-
-    /**
-     * ID pemilik yang tabungannya boleh dilihat user: dirinya dan pasangannya.
-     *
-     * @return array<int, int>
-     */
-    protected static function visibleOwnerIds(User $user): array
-    {
-        $ids = [(int) $user->id];
-
-        $partner = $user->partner();
-        if ($partner) {
-            $ids[] = (int) $partner->id;
-        }
-
-        return $ids;
+        return $user->couple_id !== null && (int) $this->couple_id === (int) $user->couple_id;
     }
 
     /**
@@ -380,5 +362,13 @@ class Saving extends Model
     public function updateLastNotifiedMilestone(int $milestone): void
     {
         $this->update(['last_notified_milestone' => $milestone]);
+    }
+
+    /**
+     * Couple pemilik data bila dibuat tanpa user login (user_id).
+     */
+    public function resolveCoupleIdFromOwner(): ?int
+    {
+        return static::coupleIdOf(User::class, $this->user_id);
     }
 }

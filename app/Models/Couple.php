@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -17,6 +18,8 @@ class Couple extends Model
      */
     protected $fillable = [
         'invite_code',
+        'name',
+        'together_since',
         'user_one_id',
         'user_two_id',
         'status',
@@ -32,7 +35,34 @@ class Couple extends Model
     protected $casts = [
         'user_one_confirmed_at' => 'datetime',
         'user_two_confirmed_at' => 'datetime',
+        'together_since' => 'date',
     ];
+
+    /**
+     * Jumlah hari bersama menurut tanggal lokal user yang melihat (hari jadian = hari ke-1).
+     */
+    public function daysTogether(User $viewer): ?int
+    {
+        if ($this->together_since === null) {
+            return null;
+        }
+
+        $since = $this->together_since->toDateString();
+
+        return (int) $viewer->localToday()->diffInDays(CarbonImmutable::parse($since, $viewer->timezone), true) + 1;
+    }
+
+    /**
+     * Apakah user ini sudah mengonfirmasi pairing.
+     */
+    public function hasConfirmed(User $user): bool
+    {
+        return match (true) {
+            $this->isUserOne($user) => $this->user_one_confirmed_at !== null,
+            $this->isUserTwo($user) => $this->user_two_confirmed_at !== null,
+            default => false,
+        };
+    }
 
     /**
      * Get the user one of the couple.

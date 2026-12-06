@@ -61,7 +61,7 @@ class RecurringSavingController extends Controller
         $validated = $request->validate([
             'saving_id' => 'required|exists:savings,id',
             'frequency' => 'required|in:daily,weekly,biweekly,monthly',
-            'amount' => 'required|numeric|min:1000',
+            'amount' => 'required|integer|min:1000',
             'name' => 'nullable|string|max:255',
             'start_date' => 'required|date|after_or_equal:today',
             'end_date' => 'nullable|date|after:start_date',
@@ -94,7 +94,7 @@ class RecurringSavingController extends Controller
     {
         $validated = $request->validate([
             'frequency' => 'sometimes|in:daily,weekly,biweekly,monthly',
-            'amount' => 'sometimes|numeric|min:1000',
+            'amount' => 'sometimes|integer|min:1000',
             'name' => 'nullable|string|max:255',
             'end_date' => 'nullable|date',
         ]);

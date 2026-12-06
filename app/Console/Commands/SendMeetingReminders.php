@@ -32,17 +32,21 @@ class SendMeetingReminders extends Command
     {
         $now = Carbon::now();
 
-        $allUsers = User::all();
-        $meetings = Meeting::whereDate('start_date', $now->copy()->addDays(3))
-            ->orWhereDate('start_date', $now->copy()->addDay())
-            ->get();
+        $meetings = Meeting::where(function ($query) use ($now) {
+            $query->whereDate('start_date', $now->copy()->addDays(3))
+                ->orWhereDate('start_date', $now->copy()->addDay());
+        })->get();
 
-        if (! empty($meetings)) {
-            foreach ($meetings as $meeting) {
-                foreach ($allUsers as $user) {
-                    Mail::to($user->email)->send(new MeetingReminderMail($meeting, $user->name));
-                }
+        foreach ($meetings as $meeting) {
+            // Hanya anggota couple pemilik meeting (dulu: semua user di database).
+            $members = User::where('couple_id', $meeting->couple_id)->get();
+
+            foreach ($members as $user) {
+                Mail::to($user->email)->send(new MeetingReminderMail($meeting, $user->name));
             }
+        }
+
+        if ($meetings->isNotEmpty()) {
             $this->info('Pengingat meeting telah dikirim.');
         }
     }

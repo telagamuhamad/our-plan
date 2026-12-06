@@ -88,7 +88,8 @@ Route::middleware(['auth'])->group(function () {
     });
 
     // Routes that require active couple membership
-    Route::middleware('belongs.to.couple')->group(function () {
+    // couple.legacy-resources: ID data couple lain di URL/body → 404 (lihat middleware).
+    Route::middleware(['belongs.to.couple', 'couple.legacy-resources'])->group(function () {
         // Meetings
         Route::prefix('meetings')->group(function () {
             Route::get('index', [MeetingController::class, 'index'])->name('meetings.index');

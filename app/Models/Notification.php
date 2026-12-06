@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Enums\NotificationType;
+use App\Models\Concerns\BelongsToCouple;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use InvalidArgumentException;
 
 class Notification extends Model
 {
-    use HasFactory;
+    use BelongsToCouple, HasFactory;
 
     protected $fillable = [
         'user_id',
@@ -25,6 +28,32 @@ class Notification extends Model
         'is_read' => 'boolean',
         'read_at' => 'datetime',
     ];
+
+    /**
+     * Kolom type berupa string biasa (bukan ENUM DB lagi), jadi jenisnya
+     * divalidasi di sini terhadap App\Enums\NotificationType. Atribut tetap
+     * string (tanpa enum cast) supaya kode lama yang membandingkan
+     * `$notification->type === 'reaction'` tetap jalan.
+     */
+    protected static function booted(): void
+    {
+        static::saving(function (Notification $notification) {
+            if ($notification->type instanceof NotificationType) {
+                $notification->type = $notification->type->value;
+            }
+
+            if (NotificationType::tryFrom((string) $notification->type) === null) {
+                throw new InvalidArgumentException(
+                    "Jenis notifikasi tidak dikenal: '{$notification->type}'. Tambahkan dulu ke App\\Enums\\NotificationType."
+                );
+            }
+        });
+    }
+
+    public function typeEnum(): NotificationType
+    {
+        return NotificationType::from($this->type);
+    }
 
     /**
      * The user who receives the notification.
@@ -94,5 +123,13 @@ class Notification extends Model
     public function scopeRead($query)
     {
         return $query->where('is_read', true);
+    }
+
+    /**
+     * couple_id saat dibuat dari console/seeder (tanpa user login).
+     */
+    public function resolveCoupleIdFromOwner(): ?int
+    {
+        return static::coupleIdOf(User::class, $this->user_id);
     }
 }

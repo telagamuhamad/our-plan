@@ -2,12 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToCouple;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class DailyMoodCheckIn extends Model
 {
-    use HasFactory;
+    use BelongsToCouple, HasFactory;
 
     protected $fillable = [
         'couple_id',
@@ -138,5 +139,13 @@ class DailyMoodCheckIn extends Model
             'excited' => 'Semangat',
             default => 'Biasa',
         };
+    }
+
+    /**
+     * couple_id saat dibuat dari console/seeder (tanpa user login).
+     */
+    public function resolveCoupleIdFromOwner(): ?int
+    {
+        return static::coupleIdOf(User::class, $this->user_id);
     }
 }

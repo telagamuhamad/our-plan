@@ -4,11 +4,11 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\AvatarService;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class ProfileApiController extends Controller
@@ -132,17 +132,7 @@ class ProfileApiController extends Controller
 
         try {
             if ($request->hasFile('avatar')) {
-                // Delete old avatar if it's stored locally
-                if ($user->avatar_url && ! str_starts_with($user->avatar_url, 'http')) {
-                    $oldPath = str_replace('/storage/', '', $user->avatar_url);
-                    if (Storage::disk('public')->exists($oldPath)) {
-                        Storage::disk('public')->delete($oldPath);
-                    }
-                }
-
-                $path = $request->file('avatar')->store('avatars', 'public');
-                $user->avatar_url = '/storage/'.$path;
-                $user->save();
+                app(AvatarService::class)->update($user, $request->file('avatar'));
             }
 
             return response()->json([
@@ -168,15 +158,7 @@ class ProfileApiController extends Controller
         $user = Auth::user();
 
         try {
-            if ($user->avatar_url && ! str_starts_with($user->avatar_url, 'http')) {
-                $oldPath = str_replace('/storage/', '', $user->avatar_url);
-                if (Storage::disk('public')->exists($oldPath)) {
-                    Storage::disk('public')->delete($oldPath);
-                }
-            }
-
-            $user->avatar_url = null;
-            $user->save();
+            app(AvatarService::class)->remove($user);
 
             return response()->json([
                 'success' => true,

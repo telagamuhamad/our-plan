@@ -36,17 +36,9 @@ return [
     |
     */
 
-    'guards' => [
-        'web' => [
-            'driver' => 'session',
-            'provider' => 'users',
-        ],
-
-        'api' => [
-            'driver' => 'sanctum', // ✅ ini benar
-            'provider' => 'users',
-        ],
-    ],
+    // Dulu berisi blok "guards" (bentuk config/auth.php) yang tidak dibaca Sanctum.
+    // Sanctum membaca kunci "guard": cookie sesi guard "web" dipakai PWA.
+    'guard' => ['web'],
 
     /*
     |--------------------------------------------------------------------------

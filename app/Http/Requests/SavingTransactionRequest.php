@@ -24,7 +24,7 @@ class SavingTransactionRequest extends FormRequest
     {
         return [
             'type' => 'required|string|in:deposit,withdrawal',
-            'amount' => 'required|numeric',
+            'amount' => 'required|integer|min:1',
             'note' => 'nullable|string',
         ];
     }

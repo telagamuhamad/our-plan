@@ -2,13 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToCouple;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class DailyQuestion extends Model
 {
-    use HasFactory;
+    use BelongsToCouple, HasFactory;
 
     public const ANSWER_MODE_APP = 'app';
 
@@ -331,6 +332,14 @@ class DailyQuestion extends Model
             return 'answer_mode_two';
         }
 
+        return null;
+    }
+
+    /**
+     * couple_id saat dibuat dari console/seeder (tanpa user login).
+     */
+    public function resolveCoupleIdFromOwner(): ?int
+    {
         return null;
     }
 }

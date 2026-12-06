@@ -23,7 +23,8 @@ it('only lists upcoming deadlines of the couple and shared savings', function ()
 
     $mine = Saving::factory()->create(['user_id' => $this->user->id, 'target_date' => $soon]);
     $partners = Saving::factory()->create(['user_id' => $this->partner->id, 'target_date' => $soon]);
-    $ownerless = Saving::factory()->create(['user_id' => null, 'target_date' => $soon]);
+    // Tabungan bersama (tanpa user_id) tetap milik couple lewat couple_id.
+    $ownerless = Saving::factory()->create(['user_id' => null, 'couple_id' => $this->couple->id, 'target_date' => $soon]);
     Saving::factory()->create(['user_id' => $this->stranger->id, 'target_date' => $soon]);
 
     Sanctum::actingAs($this->user);

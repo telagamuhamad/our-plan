@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\NotificationType;
 use App\Models\Couple;
 use App\Models\Notification;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -12,23 +13,6 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 class NotificationFactory extends Factory
 {
     /**
-     * Allowed notification types (must match the notifications.type enum).
-     */
-    public const TYPES = [
-        'reaction',
-        'comment',
-        'mention',
-        'mood_check_in',
-        'mood_update',
-        'missing_you',
-        'saving_milestone_25',
-        'saving_milestone_50',
-        'saving_milestone_75',
-        'saving_milestone_100',
-        'saving_overdue',
-    ];
-
-    /**
      * Define the model's default state.
      *
      * @return array<string, mixed>
@@ -38,7 +22,7 @@ class NotificationFactory extends Factory
         return [
             'user_id' => null,
             'couple_id' => Couple::factory(),
-            'type' => fake()->randomElement(self::TYPES),
+            'type' => fake()->randomElement(NotificationType::values()),
             'post_id' => null,
             'actor_id' => null,
             'message' => fake()->sentence(),
@@ -70,7 +54,7 @@ class NotificationFactory extends Factory
     public function missingYou(): static
     {
         return $this->state(fn (array $attributes) => [
-            'type' => 'missing_you',
+            'type' => NotificationType::MissingYou->value,
         ]);
     }
 

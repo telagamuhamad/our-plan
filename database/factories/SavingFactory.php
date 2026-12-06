@@ -2,9 +2,9 @@
 
 namespace Database\Factories;
 
+use App\Models\Couple;
 use App\Models\Saving;
 use App\Models\SavingCategory;
-use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -22,7 +22,8 @@ class SavingFactory extends Factory
         $target = fake()->numberBetween(1, 50) * 1000000;
 
         return [
-            'user_id' => User::factory(),
+            // Pemilik harus anggota couple: couple_id tabungan diturunkan darinya.
+            'user_id' => fn () => Couple::factory()->create()->user_one_id,
             'category_id' => SavingCategory::factory(),
             'name' => fake()->words(2, true),
             'target_amount' => $target,

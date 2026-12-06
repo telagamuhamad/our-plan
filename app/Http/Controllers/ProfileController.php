@@ -3,10 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Services\AvatarService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class ProfileController extends Controller
@@ -90,17 +90,7 @@ class ProfileController extends Controller
         $user = Auth::user();
 
         if ($request->hasFile('avatar')) {
-            // Delete old avatar if it's stored locally
-            if ($user->avatar_url && ! str_starts_with($user->avatar_url, 'http')) {
-                $oldPath = str_replace('/storage/', '', $user->avatar_url);
-                if (Storage::disk('public')->exists($oldPath)) {
-                    Storage::disk('public')->delete($oldPath);
-                }
-            }
-
-            $path = $request->file('avatar')->store('avatars', 'public');
-            $user->avatar_url = '/storage/'.$path;
-            $user->save();
+            app(AvatarService::class)->update($user, $request->file('avatar'));
         }
 
         return back()->with('success', 'Foto profil berhasil diperbarui!');
@@ -113,15 +103,7 @@ class ProfileController extends Controller
     {
         $user = Auth::user();
 
-        if ($user->avatar_url && ! str_starts_with($user->avatar_url, 'http')) {
-            $oldPath = str_replace('/storage/', '', $user->avatar_url);
-            if (Storage::disk('public')->exists($oldPath)) {
-                Storage::disk('public')->delete($oldPath);
-            }
-        }
-
-        $user->avatar_url = null;
-        $user->save();
+        app(AvatarService::class)->remove($user);
 
         return back()->with('success', 'Foto profil berhasil dihapus!');
     }

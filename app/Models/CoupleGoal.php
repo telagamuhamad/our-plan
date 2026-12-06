@@ -2,12 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToCouple;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class CoupleGoal extends Model
 {
-    use HasFactory;
+    use BelongsToCouple, HasFactory;
 
     protected $fillable = [
         'couple_id',
@@ -200,5 +201,13 @@ class CoupleGoal extends Model
         return $query->where('target_date', '<', now()->toDateString())
             ->where('status', '!=', 'completed')
             ->where('status', '!=', 'cancelled');
+    }
+
+    /**
+     * couple_id saat dibuat dari console/seeder (tanpa user login).
+     */
+    public function resolveCoupleIdFromOwner(): ?int
+    {
+        return static::coupleIdOf(User::class, $this->created_by);
     }
 }

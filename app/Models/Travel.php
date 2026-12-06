@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToCouple;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -9,7 +10,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Travel extends Model
 {
-    use HasFactory, SoftDeletes;
+    use BelongsToCouple, HasFactory, SoftDeletes;
 
     protected $table = 'travels';
 
@@ -55,5 +56,13 @@ class Travel extends Model
         return $this->visit_date
         ? Carbon::parse($this->visit_date)->format('j F Y')
         : '-';
+    }
+
+    /**
+     * Couple pemilik data bila dibuat tanpa user login (meeting_id).
+     */
+    public function resolveCoupleIdFromOwner(): ?int
+    {
+        return static::coupleIdOf(Meeting::class, $this->meeting_id);
     }
 }

@@ -11,7 +11,8 @@ _Terakhir diperbarui: 6 Desember 2026_
 |---|---|---|
 | Runtime & framework | ✅ Selesai | Laravel 13.45, PHP 8.4.27 (phpenv), Node 22.23.4 (nvm), MySQL 8.4.13 (WSL), Sanctum 4, PHPUnit 12, Vite 8. Commit `d293dd2` di `revamp-new` |
 | Fase 0: Fondasi | ✅ Selesai | Pest + factory + seeder demo, 3 bug lama, env queue/locale/UTC, test isolasi couple (19 kebocoran tercatat untuk Fase 1), Scramble `/docs/api`, CI, Pint seluruh repo. Tersisa hanya persiapan server sebelum merge ke `main` |
-| Fase 1–6 | ⬜ Belum mulai | |
+| Fase 1: API v1 inti | ✅ Selesai | 1a isolasi data, 1b notifikasi string + uang integer, 1c media privat + WebP, 1d fondasi v1 (auth/me/couple, Sanctum SPA), 1e 89 endpoint fitur + Policy, 1f `GET /v1/home`. 229 test hijau. `/api` lama tetap hidup |
+| Fase 2–6 | ⬜ Belum mulai | |
 
 ---
 
@@ -501,15 +502,38 @@ Setiap fase menghasilkan sesuatu yang bisa dipakai. Jangan lanjut sebelum checkl
 **Selesai bila:** `php -v` = 8.4.27, `node -v` = v22.23.4, `php artisan --version` menunjukkan 13.x, test hijau, `composer audit` bersih, dan dokumentasi API tampil di `/docs/api`. ✅ Terpenuhi (50 test hijau; 19 kebocoran isolasi dicatat di group `isolation-leak` untuk Fase 1)
 
 ### Fase 1: API v1 inti dan keamanan data
-- [ ] Migration `couple_id` + backfill + trait `BelongsToCouple` + Policy
-- [ ] ENUM notifikasi → string, uang → integer, media → disk privat + signed URL + thumbnail WebP
-- [ ] Route `/api/v1` (apiResource), API Resources, FormRequest, pesan `lang/id`
-- [ ] Endpoint auth/me/couple (termasuk forgot/reset password) + Sanctum SPA cookie
-- [ ] `GET /v1/home`
-- [ ] Migrasikan endpoint fitur yang sudah ada ke format v1 (Ketemuan, Rencana Jalan, Momen, Mood, Pertanyaan, Goals, Tasks, Tabungan)
-- [ ] `/api` lama tetap hidup sementara (nanti dihapus di Fase 5)
 
-**Selesai bila:** semua test isolasi couple hijau (termasuk 19 kasus di group `isolation-leak`; `KNOWN_LEAKS` kosong dan group exclude di `phpunit.xml` dihapus) dan setiap endpoint v1 punya feature test.
+Dikerjakan per bagian, masing-masing satu commit dan bisa di-review sendiri:
+**1a** isolasi data (couple_id) → **1b** notifikasi string + uang integer → **1c** media privat → **1d** fondasi v1 (format response, `lang/id`, auth/me/couple, Sanctum SPA cookie) → **1e** endpoint fitur v1 per modul → **1f** `GET /v1/home`.
+
+- [x] **1a** Migration `couple_id` + backfill + trait `BelongsToCouple`
+  - `2026_12_07_000000_add_couple_id_to_legacy_tables`: `couple_id` NOT NULL + FK di `meetings`, `travels`, `savings`, `recurring_savings`, `saving_transactions`, `travel_journals`, `travel_photos`, `meeting_feedbacks`. Backfill dari pemilik data (user → meeting → travel → saving); baris tanpa pemilik masuk ke satu-satunya couple, dan bila couple lebih dari satu migration berhenti dengan pesan (tidak menebak). Bisa diulang. Diuji di SQLite (test) dan MySQL 8.4 (migrate, rollback, migrate)
+  - `App\Models\Concerns\BelongsToCouple` + `App\Models\Scopes\CoupleScope`: semua query otomatis dibatasi ke couple user yang login; `couple_id` diisi otomatis (dari user login, atau dari pemilik data saat di console/seeder); tanpa user login (console/queue) tidak dibatasi
+  - Middleware `couple.legacy-resources` untuk route lama (API + web): ID di URL/body yang bukan milik couple → 404
+  - 19 kebocoran Fase 0 tertutup; `KNOWN_LEAKS` dan group `isolation-leak` sudah dihapus. Ditambah test scope, backfill, dan FK lintas couple di body
+  - `SendMeetingReminders` dulu mengirim email pengingat setiap meeting ke **semua user**; sekarang hanya ke anggota couple pemilik meeting
+  - **Sebelum deploy:** backup database production dulu (keputusan 10.1), lalu jalankan migrate. Bila migration berhenti karena data tanpa pemilik, isi `couple_id` baris itu manual lalu migrate lagi
+- [x] **1b** Notifikasi string + uang integer
+  - `notifications.type`: ENUM → `string(50)`; daftar jenis resmi di `App\Enums\NotificationType`, divalidasi model `Notification` (jenis tak dikenal → exception). Jenis baru tidak butuh migration lagi. Nilai tersimpan tidak berubah
+  - Uang `decimal` → `bigInteger` (rupiah utuh): `savings.target_amount/current_amount`, `saving_transactions.amount`, `recurring_savings.amount/total_deposited_amount`. Bila ada nilai berpecahan, migration berhenti dan menyebut id barisnya (tidak dibulatkan diam-diam). Cast model `integer`, validasi input uang `integer`. `couple_goals.progress_percentage` tetap decimal (persentase, bukan uang)
+  - Diuji di SQLite (test) dan MySQL 8.4 (migrate, rollback, migrate). **Catatan untuk klien `/api` lama:** angka uang sekarang dikirim sebagai integer (`5000000`), bukan string (`"5000000.00"`)
+- [x] **1c** Media → disk privat + signed URL + thumbnail WebP
+  - Disk `media` di `storage/app/private/media` (tidak bisa diakses langsung). File dilayani lewat `GET /media/{path}` dengan signed URL relatif; masa berlaku sampai awal hari UTC + 2 hari, jadi URL sama sepanjang hari dan bisa di-cache browser
+  - Gambar diubah ke WebP (maks 2048 px) + thumbnail `_thumb.webp` (480 px), EXIF (termasuk lokasi GPS) dibuang. GIF disimpan apa adanya + thumbnail WebP. Audio disimpan apa adanya
+  - Migration `2026_12_07_000300_move_media_to_private_disk` menambah kolom ukuran/thumbnail (`travel_photos`, `timeline_posts`, `users.avatar_path`) lalu **memindahkan file** dari `storage/app/public` ke disk privat (bisa diulang; `down()` memindahkan balik). Service lama (`/api` + web) ikut memakai disk privat
+- [x] **1d** Fondasi v1: `routes/api_v1.php` (prefix `/api/v1`, nama `v1.*`, rate limit 120/menit, auth 10/menit per IP + 5/menit per login), format `{data}` / `{message, errors}`, pesan `lang/id`, `couple.active` (403 bila belum punya pasangan aktif)
+  - Auth: register, login (email/username), logout, forgot/reset password (link ke `FRONTEND_URL`). SPA memakai cookie Sanctum (domain di `SANCTUM_STATEFUL_DOMAINS`); klien lain kirim `device_name` untuk token
+  - Me (profil, password, avatar) dan Couple (invite, join, confirm, ubah `name`/`together_since`, keluar). Kode undangan sekarang memakai `random_int`. Konfigurasi guard Sanctum yang salah sudah dibetulkan
+- [x] **1e** Endpoint fitur v1 per modul (89 route): Ketemuan (+ `next`, status & hitung hari menurut timezone user), Perjalanan + foto (unggah banyak, urutkan) + jurnal, Momen (cursor pagination, teks/foto/voice) + reaksi + komentar, Mood (`PUT moods/today`, rentang, insight), Pertanyaan harian (jawaban pasangan disembunyikan sampai menjawab, mode "jawab saat telepon"), Missing You (3x/jam, 429 + `Retry-After`), Goals & Tasks (assignee `me/partner/both`, progress otomatis), Tabungan (transaksi + transfer dengan kunci baris dan cek saldo, summary + kontribusi), kategori, setoran rutin (jeda/lanjut/lewati), Notifikasi
+  - Policy per resource di `app/Policies` (contoh: jurnal/momen/komentar hanya bisa diubah penulisnya, kategori bawaan terkunci, notifikasi hanya penerimanya). FK di body divalidasi ke couple sendiri (`App\Support\CoupleRules`)
+  - `saving_categories.couple_id` (migration `000500`): kategori bawaan tetap global, kategori buatan sendiri hanya terlihat couple pemiliknya (juga di `/api` lama). Backfill dari tabungan yang memakainya; bila pemilik tidak bisa ditentukan dan couple lebih dari satu, migration berhenti
+  - Bug yang ikut diperbaiki: `daily_questions.question_date` dulu UNIQUE global (couple kedua tidak pernah dapat pertanyaan pada tanggal yang sama); transfer tabungan lama tanpa cek saldo; error `abort(403)` dkk. dulu dirender 500
+- [x] **1f** `GET /api/v1/home`: sapaan, jam lokal + mood hari ini berdua, hari bersama, ketemuan berikutnya, pertanyaan hari ini, 3 momen terbaru, ringkasan tabungan, jumlah notifikasi belum dibaca. `partner_status` dan `upcoming_special_date` masih `null` (diisi Fase 3 & 5)
+- [x] `/api` lama tetap hidup sementara (nanti dihapus di Fase 5)
+- Fitur baru yang **sengaja belum** ada di v1 (menyusul di fase masing-masing): Web Push, status kesibukan, tanggal spesial, surat "Buka Saat…", galeri bersama, insight/ekspor tabungan
+- **Sebelum deploy Fase 1:** backup database **dan** folder `storage/app/public`; migrate memindahkan file media ke `storage/app/private/media`. Isi `FRONTEND_URL` dan `SANCTUM_STATEFUL_DOMAINS` di `.env` server. Semua migration Fase 1 sudah diuji migrate → rollback → migrate di MySQL 8.4
+
+**Selesai bila:** semua test isolasi couple hijau (termasuk 19 kasus di group `isolation-leak`; `KNOWN_LEAKS` kosong dan group exclude di `phpunit.xml` dihapus) dan setiap endpoint v1 punya feature test. ✅ Terpenuhi (229 test hijau; `tests/Feature/V1`: 119 test, termasuk 56 kasus isolasi v1)
 
 ### Fase 2: Kerangka PWA dan design system
 - [ ] Setup React + TS + Vite + Tailwind v4 di `resources/js`, satu Blade shell, route catch-all

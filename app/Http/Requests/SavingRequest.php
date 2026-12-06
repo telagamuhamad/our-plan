@@ -25,7 +25,7 @@ class SavingRequest extends FormRequest
         return [
             'category_id' => ['nullable', 'exists:saving_categories,id'],
             'name' => ['required', 'string'],
-            'target_amount' => ['required_if:is_shared,0', 'numeric', 'nullable'],
+            'target_amount' => ['required_if:is_shared,0', 'integer', 'min:0', 'nullable'],
             'is_shared' => ['boolean'],
             'target_date' => ['nullable', 'date', 'after:today'],
         ];

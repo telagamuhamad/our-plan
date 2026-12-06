@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\Couple;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -33,3 +35,24 @@ uses(
 expect()->extend('toBeOne', function () {
     return $this->toBe(1);
 });
+
+/*
+|--------------------------------------------------------------------------
+| Helpers
+|--------------------------------------------------------------------------
+*/
+
+/**
+ * Couple aktif baru: [couple, userOne, userTwo].
+ *
+ * Catatan: buat data milik couple LAIN sebelum actingAs(), karena saat ada user
+ * login couple_id data baru diisi dari user tersebut (BelongsToCouple).
+ *
+ * @return array{0: Couple, 1: User, 2: User}
+ */
+function pairedCouple(array $attributes = []): array
+{
+    $couple = Couple::factory()->create($attributes);
+
+    return [$couple, $couple->userOne, $couple->userTwo];
+}

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToCouple;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -9,7 +10,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class TravelJournal extends Model
 {
-    use HasFactory, SoftDeletes;
+    use BelongsToCouple, HasFactory, SoftDeletes;
 
     protected $table = 'travel_journals';
 
@@ -127,5 +128,13 @@ class TravelJournal extends Model
         return strlen($this->content) > $length
             ? substr($this->content, 0, $length).'...'
             : $this->content;
+    }
+
+    /**
+     * Couple pemilik data bila dibuat tanpa user login (travel_id, lalu user_id).
+     */
+    public function resolveCoupleIdFromOwner(): ?int
+    {
+        return static::coupleIdOf(Travel::class, $this->travel_id) ?? static::coupleIdOf(User::class, $this->user_id);
     }
 }

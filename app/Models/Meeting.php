@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToCouple;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -9,7 +10,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Meeting extends Model
 {
-    use HasFactory, SoftDeletes;
+    use BelongsToCouple, HasFactory, SoftDeletes;
 
     protected $fillable = [
         'travelling_user_id',
@@ -164,5 +165,13 @@ class Meeting extends Model
         }
 
         return implode(', ', $parts);
+    }
+
+    /**
+     * Couple pemilik data bila dibuat tanpa user login (travelling_user_id).
+     */
+    public function resolveCoupleIdFromOwner(): ?int
+    {
+        return static::coupleIdOf(User::class, $this->travelling_user_id);
     }
 }

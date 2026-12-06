@@ -196,7 +196,7 @@ class SavingController extends Controller
         $request->validate([
             'source_saving_id' => ['required', 'exists:savings,id'],
             'target_saving_id' => ['required', 'exists:savings,id', 'different:source_saving_id'],
-            'amount' => ['required', 'numeric', 'min:1'],
+            'amount' => ['required', 'integer', 'min:1'],
         ]);
 
         $sourceSaving = $this->service->findSaving($request->source_saving_id);

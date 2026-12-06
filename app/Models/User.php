@@ -3,6 +3,9 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Support\Media\MediaStorage;
+use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -24,8 +27,28 @@ class User extends Authenticatable
         'password',
         'couple_id',
         'avatar_url',
+        'avatar_path',
         'timezone',
     ];
+
+    /**
+     * Foto profil: signed URL bila diunggah ke disk privat (avatar_path),
+     * atau URL eksternal lama apa adanya.
+     */
+    protected function avatarUrl(): Attribute
+    {
+        return Attribute::get(fn (?string $value) => $this->avatar_path
+            ? app(MediaStorage::class)->url($this->avatar_path)
+            : $value);
+    }
+
+    /**
+     * Tanggal hari ini menurut zona waktu user (bukan zona waktu server).
+     */
+    public function localToday(): CarbonImmutable
+    {
+        return CarbonImmutable::now($this->timezone ?: 'Asia/Jakarta')->startOfDay();
+    }
 
     /**
      * The attributes that should be hidden for serialization.
@@ -35,6 +58,7 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        'avatar_path',
     ];
 
     /**

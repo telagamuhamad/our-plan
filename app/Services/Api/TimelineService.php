@@ -5,10 +5,10 @@ namespace App\Services\Api;
 use App\Models\PostComment;
 use App\Models\TimelinePost;
 use App\Repositories\TimelinePostRepository;
+use App\Support\Media\MediaStorage;
 use Exception;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 
 class TimelineService
 {
@@ -89,7 +89,7 @@ class TimelineService
             DB::rollBack();
 
             if (isset($postData['attachment_path'])) {
-                Storage::disk('public')->delete($postData['attachment_path']);
+                app(MediaStorage::class)->delete($postData['attachment_path'], $postData['thumb_path'] ?? null);
             }
 
             throw $e;
@@ -120,7 +120,7 @@ class TimelineService
                 $fileData = $this->handleFileUpload($attachment, $data['post_type']);
 
                 if ($post->attachment_path) {
-                    Storage::disk('public')->delete($post->attachment_path);
+                    app(MediaStorage::class)->delete($post->attachment_path, $post->thumb_path);
                 }
 
                 $updateData = array_merge($updateData, $fileData);
@@ -150,7 +150,7 @@ class TimelineService
         }
 
         if ($post->attachment_path) {
-            Storage::disk('public')->delete($post->attachment_path);
+            app(MediaStorage::class)->delete($post->attachment_path, $post->thumb_path);
         }
 
         return $this->repository->deletePost($post);
@@ -271,12 +271,18 @@ class TimelineService
             throw new Exception('Invalid file type.', 422);
         }
 
-        $path = $file->store('timeline/'.date('Y/m'), 'public');
+        $media = app(MediaStorage::class);
+        $stored = $postType === 'voice_note'
+            ? $media->storeFile($file, 'moments')
+            : $media->storeImage($file, 'moments');
 
         return [
-            'attachment_path' => $path,
-            'attachment_mime_type' => $file->getMimeType(),
-            'attachment_size_bytes' => $file->getSize(),
+            'attachment_path' => $stored->path,
+            'thumb_path' => $stored->thumbPath,
+            'width' => $stored->width,
+            'height' => $stored->height,
+            'attachment_mime_type' => $stored->mimeType,
+            'attachment_size_bytes' => $stored->sizeBytes,
         ];
     }
 

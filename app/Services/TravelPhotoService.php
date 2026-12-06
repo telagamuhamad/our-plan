@@ -4,9 +4,9 @@ namespace App\Services;
 
 use App\Repositories\TravelPhotoRepository;
 use App\Repositories\TravelRepository;
+use App\Support\Media\MediaStorage;
 use Exception;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
 
 class TravelPhotoService
 {
@@ -56,7 +56,7 @@ class TravelPhotoService
         }
 
         // Store file
-        $path = $photo->store('travel-photos', 'public');
+        $stored = app(MediaStorage::class)->storeImage($photo, 'travel-photos');
 
         // Get current max order
         $maxOrder = $this->repository->getByTravel($travelId)->max('order') ?? -1;
@@ -64,7 +64,12 @@ class TravelPhotoService
         $photoData = [
             'travel_id' => $travelId,
             'uploaded_by' => Auth::id(),
-            'photo_path' => $path,
+            'photo_path' => $stored->path,
+            'thumb_path' => $stored->thumbPath,
+            'width' => $stored->width,
+            'height' => $stored->height,
+            'mime_type' => $stored->mimeType,
+            'size_bytes' => $stored->sizeBytes,
             'caption' => $caption,
             'order' => $maxOrder + 1,
         ];
@@ -127,9 +132,7 @@ class TravelPhotoService
         }
 
         // Delete file from storage
-        if (Storage::disk('public')->exists($photo->photo_path)) {
-            Storage::disk('public')->delete($photo->photo_path);
-        }
+        app(MediaStorage::class)->delete($photo->photo_path, $photo->thumb_path);
 
         return $this->repository->delete($photo);
     }

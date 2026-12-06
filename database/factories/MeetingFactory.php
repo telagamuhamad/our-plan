@@ -2,8 +2,8 @@
 
 namespace Database\Factories;
 
+use App\Models\Couple;
 use App\Models\Meeting;
-use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -21,7 +21,8 @@ class MeetingFactory extends Factory
         $start = now()->addDays(10);
 
         return [
-            'travelling_user_id' => User::factory(),
+            // Pemilik harus anggota couple: couple_id meeting diturunkan darinya.
+            'travelling_user_id' => fn () => Couple::factory()->create()->user_one_id,
             'meeting_date' => $start->toDateString(),
             'start_date' => $start->toDateString(),
             'end_date' => $start->copy()->addDays(3)->toDateString(),

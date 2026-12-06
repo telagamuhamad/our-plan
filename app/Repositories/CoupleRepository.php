@@ -193,9 +193,15 @@ class CoupleRepository
      */
     private function generateUniqueCode(): string
     {
+        // random_int (CSPRNG), bukan str_shuffle: kode undangan tidak boleh bisa ditebak.
         $characters = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        $code = '';
 
-        return substr(str_shuffle(str_repeat($characters, 2)), 0, 6);
+        for ($i = 0; $i < 6; $i++) {
+            $code .= $characters[random_int(0, strlen($characters) - 1)];
+        }
+
+        return $code;
     }
 
     /**

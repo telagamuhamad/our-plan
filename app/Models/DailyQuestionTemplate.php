@@ -69,7 +69,8 @@ class DailyQuestionTemplate extends Model
      */
     public static function getByDate(string $date): ?self
     {
-        return static::where('question_date', $date)->first();
+        // whereDate: kolom ber-cast "date" bisa tersimpan dengan jam (mis. di SQLite).
+        return static::whereDate('question_date', $date)->first();
     }
 
     /**

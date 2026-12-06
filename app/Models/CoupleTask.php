@@ -2,12 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToCouple;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class CoupleTask extends Model
 {
-    use HasFactory;
+    use BelongsToCouple, HasFactory;
 
     protected $fillable = [
         'couple_id',
@@ -231,5 +232,13 @@ class CoupleTask extends Model
                 }
             });
         });
+    }
+
+    /**
+     * couple_id saat dibuat dari console/seeder (tanpa user login).
+     */
+    public function resolveCoupleIdFromOwner(): ?int
+    {
+        return static::coupleIdOf(CoupleGoal::class, $this->goal_id) ?? static::coupleIdOf(User::class, $this->created_by);
     }
 }

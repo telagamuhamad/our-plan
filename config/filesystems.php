@@ -44,6 +44,15 @@ return [
             'throw' => false,
         ],
 
+        // Foto, voice note, dan avatar. Tidak pernah bisa diakses langsung:
+        // hanya lewat signed URL dari App\Support\Media\MediaStorage::url().
+        'media' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private/media'),
+            'visibility' => 'private',
+            'throw' => false,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),

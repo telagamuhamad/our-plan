@@ -10,13 +10,16 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    // Alamat PWA (dipakai di link email, mis. reset password). Satu domain dengan API.
+    'frontend_url' => env('FRONTEND_URL', env('APP_URL', 'http://localhost')),
+
     /*
     | Zona waktu aplikasi kini env-driven (APP_TIMEZONE, default UTC).
     | Tampilan waktu per-user (WIB/WIBT/WIT) ditangani di Fase 1.
     */
     'timezone' => env('APP_TIMEZONE', 'UTC'),
 
-    'locale' => env('APP_LOCALE', 'en'),
+    'locale' => env('APP_LOCALE', 'id'),
 
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
 

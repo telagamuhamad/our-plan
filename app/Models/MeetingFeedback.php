@@ -2,13 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToCouple;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class MeetingFeedback extends Model
 {
-    use HasFactory, SoftDeletes;
+    use BelongsToCouple, HasFactory, SoftDeletes;
 
     protected $table = 'meeting_feedbacks';
 
@@ -61,5 +62,13 @@ class MeetingFeedback extends Model
     public function scopeByUser($query, $userId)
     {
         return $query->where('user_id', $userId);
+    }
+
+    /**
+     * Couple pemilik data bila dibuat tanpa user login (meeting_id, lalu user_id).
+     */
+    public function resolveCoupleIdFromOwner(): ?int
+    {
+        return static::coupleIdOf(Meeting::class, $this->meeting_id) ?? static::coupleIdOf(User::class, $this->user_id);
     }
 }

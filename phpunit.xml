@@ -12,13 +12,6 @@
             <directory>tests/Feature</directory>
         </testsuite>
     </testsuites>
-    <groups>
-        <exclude>
-            <!-- Kebocoran isolasi couple yang sudah diketahui, diperbaiki di Fase 1.
-                 Jalankan dengan opsi group isolation-leak untuk melihatnya. -->
-            <group>isolation-leak</group>
-        </exclude>
-    </groups>
     <source>
         <include>
             <directory>app</directory>
