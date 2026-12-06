@@ -531,7 +531,7 @@ Dikerjakan per bagian, masing-masing satu commit dan bisa di-review sendiri:
 - [x] **1f** `GET /api/v1/home`: sapaan, jam lokal + mood hari ini berdua, hari bersama, ketemuan berikutnya, pertanyaan hari ini, 3 momen terbaru, ringkasan tabungan, jumlah notifikasi belum dibaca. `partner_status` dan `upcoming_special_date` masih `null` (diisi Fase 3 & 5)
 - [x] `/api` lama tetap hidup sementara (nanti dihapus di Fase 5)
 - Fitur baru yang **sengaja belum** ada di v1 (menyusul di fase masing-masing): Web Push, status kesibukan, tanggal spesial, surat "Buka Saat…", galeri bersama, insight/ekspor tabungan
-- **Sebelum deploy Fase 1:** backup database **dan** folder `storage/app/public`; migrate memindahkan file media ke `storage/app/private/media`. Isi `FRONTEND_URL` dan `SANCTUM_STATEFUL_DOMAINS` di `.env` server. Semua migration Fase 1 sudah diuji migrate → rollback → migrate di MySQL 8.4
+- **Sebelum deploy Fase 1:** backup database **dan** folder `storage/app/public`; migrate memindahkan file media ke `storage/app/private/media`. Isi `FRONTEND_URL` dan `SANCTUM_STATEFUL_DOMAINS` di `.env` server. Server wajib punya ekstensi PHP **GD dengan dukungan JPEG + WebP** (cek: `php -r 'var_dump(function_exists("imagewebp"));'`); tanpa itu unggah foto/avatar gagal. CI sudah memasang GD sendiri karena image `php:*-cli` tidak membawanya. Semua migration Fase 1 sudah diuji migrate → rollback → migrate di MySQL 8.4
 
 **Selesai bila:** semua test isolasi couple hijau (termasuk 19 kasus di group `isolation-leak`; `KNOWN_LEAKS` kosong dan group exclude di `phpunit.xml` dihapus) dan setiap endpoint v1 punya feature test. ✅ Terpenuhi (229 test hijau; `tests/Feature/V1`: 119 test, termasuk 56 kasus isolasi v1)
 
