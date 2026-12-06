@@ -39,5 +39,11 @@
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
+        <!-- Test tidak boleh memanggil API AI sungguhan (biaya, kuota, hasil acak),
+             walaupun .env lokal berisi key. Pertanyaan harian memakai bank statis. -->
+        <env name="GROQ_API_KEY" value=""/>
+        <env name="ZAI_API_KEY" value=""/>
+        <env name="GEMINI_API_KEY" value=""/>
+        <env name="OPENAI_API_KEY" value=""/>
     </php>
 </phpunit>

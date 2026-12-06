@@ -10,7 +10,7 @@ class QuestionGeneratorService
 {
     private string $provider;
 
-    private string $apiKey;
+    private ?string $apiKey;
 
     private string $model;
 
@@ -59,6 +59,10 @@ class QuestionGeneratorService
         if (! $category) {
             $categories = array_keys(DailyQuestionTemplate::getCategories());
             $category = $categories[array_rand($categories)];
+        }
+
+        if (! $this->isConfigured()) {
+            return $this->getFallbackQuestion($category);
         }
 
         $categoryDescription = DailyQuestionTemplate::getCategoryDescriptions()[$category] ?? $category;
@@ -399,15 +403,15 @@ PROMPT;
     /**
      * Get API key based on provider.
      */
-    private function getApiKey(): string
+    private function getApiKey(): ?string
     {
-        return match ($this->provider) {
-            'zai' => config('services.question_generator.zai_api_key') ?: env('ZAI_API_KEY'),
-            'groq' => config('services.question_generator.groq_api_key') ?: env('GROQ_API_KEY'),
-            'gemini' => config('services.question_generator.gemini_api_key') ?: env('GEMINI_API_KEY'),
-            'openai' => config('services.question_generator.openai_api_key') ?: env('OPENAI_API_KEY'),
-            default => throw new \Exception("No API key configured for provider: {$this->provider}"),
-        };
+        // Hanya lewat config (bukan env()), supaya tetap terbaca setelah `config:cache`.
+        // Tanpa key → null → isConfigured() false → pakai bank pertanyaan statis.
+        if (! isset(self::PROVIDERS[$this->provider])) {
+            return null;
+        }
+
+        return config("services.question_generator.{$this->provider}_api_key") ?: null;
     }
 
     /**
