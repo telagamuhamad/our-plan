@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Auth;
 class SavingService
 {
     protected $repository;
+
     protected $savingTransactionRepository;
 
     public function __construct(SavingRepository $repository, SavingTransactionRepository $savingTransactionRepository)
@@ -59,16 +60,16 @@ class SavingService
             'saving_id' => $sourceSaving->id,
             'type' => 'transfer',
             'amount' => $amount,
-            'note' => 'Transfer ke ' . $targetSaving->name,
-            'actor_user_id' => $user->id
+            'note' => 'Transfer ke '.$targetSaving->name,
+            'actor_user_id' => $user->id,
         ]);
 
         $this->savingTransactionRepository->create([
             'saving_id' => $targetSaving->id,
             'type' => 'transfer',
             'amount' => $amount,
-            'note' => 'Transfer dari ' . $sourceSaving->name,
-            'actor_user_id' => $user->id
+            'note' => 'Transfer dari '.$sourceSaving->name,
+            'actor_user_id' => $user->id,
         ]);
     }
 
@@ -77,7 +78,7 @@ class SavingService
      */
     public function checkMilestone(Saving $saving, User $actor)
     {
-        if (!$saving->shouldNotifyMilestone()) {
+        if (! $saving->shouldNotifyMilestone()) {
             return null;
         }
 
@@ -87,7 +88,7 @@ class SavingService
         }
 
         $couple = $actor->couple;
-        if (!$couple || !$couple->isActive()) {
+        if (! $couple || ! $couple->isActive()) {
             return null;
         }
 
@@ -113,7 +114,7 @@ class SavingService
      */
     protected function notifyMilestone(Saving $saving, int $milestone, User $actor, User $recipient, Couple $couple)
     {
-        $emoji = match($milestone) {
+        $emoji = match ($milestone) {
             25 => '🌱',
             50 => '📈',
             75 => '🔥',
@@ -121,7 +122,7 @@ class SavingService
             default => '💰'
         };
 
-        $message = match($milestone) {
+        $message = match ($milestone) {
             25 => "{$saving->name} sudah mencapai 25%! {$emoji} Tetap semangat!",
             50 => "{$saving->name} sudah mencapai 50%! {$emoji} Setengah jalan!",
             75 => "{$saving->name} sudah mencapai 75%! {$emoji} Tinggal sedikit lagi!",
@@ -164,19 +165,19 @@ class SavingService
     }
 
     /**
-     * Get savings with upcoming deadlines
+     * Get savings with upcoming deadlines visible to the user
      */
-    public function getUpcomingDeadlines(int $days = 7)
+    public function getUpcomingDeadlines(User $user, int $days = 7)
     {
-        return Saving::upcoming($days)->get();
+        return Saving::visibleTo($user)->upcoming($days)->get();
     }
 
     /**
-     * Get overdue savings
+     * Get overdue savings visible to the user
      */
-    public function getOverdueSavings()
+    public function getOverdueSavings(User $user)
     {
-        return Saving::overdue()->get();
+        return Saving::visibleTo($user)->overdue()->get();
     }
 
     /**
@@ -184,7 +185,7 @@ class SavingService
      */
     public function checkAndNotifyOverdue(User $user)
     {
-        $overdueSavings = $this->getOverdueSavings();
+        $overdueSavings = $this->getOverdueSavings($user);
 
         foreach ($overdueSavings as $saving) {
             // Check if we already notified about this overdue saving
@@ -194,7 +195,7 @@ class SavingService
                 ->where('created_at', '>=', now()->subDay())
                 ->first();
 
-            if (!$existingNotification) {
+            if (! $existingNotification) {
                 $this->notifyOverdue($saving, $user);
             }
         }
@@ -206,12 +207,12 @@ class SavingService
     protected function notifyOverdue(Saving $saving, User $recipient)
     {
         $couple = $recipient->couple;
-        if (!$couple) {
+        if (! $couple) {
             return;
         }
 
         $remainingAmount = $saving->target_amount - $saving->current_amount;
-        $message = "Target {$saving->name} telah terlewati. Masih kurang Rp " . number_format($remainingAmount, 0, ',', '.') . " untuk mencapai target.";
+        $message = "Target {$saving->name} telah terlewati. Masih kurang Rp ".number_format($remainingAmount, 0, ',', '.').' untuk mencapai target.';
 
         Notification::create([
             'user_id' => $recipient->id,

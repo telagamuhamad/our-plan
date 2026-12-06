@@ -2,8 +2,8 @@
 
 namespace App\Services;
 
-use App\Models\CoupleTask;
 use App\Models\CoupleGoal;
+use App\Models\CoupleTask;
 use App\Models\User;
 use Exception;
 use Illuminate\Database\Eloquent\Collection;
@@ -14,10 +14,14 @@ class TaskService
     /**
      * Get all tasks for a couple.
      */
-    public function getTasks(int $coupleId, ?string $status = null, ?string $priority = null, ?int $goalId = null)
+    public function getTasks(int $coupleId, ?string $status = null, ?string $priority = null, ?int $goalId = null, ?string $assignedTo = null)
     {
         $query = CoupleTask::where('couple_id', $coupleId)
             ->with('goal', 'creator');
+
+        if ($assignedTo) {
+            $query->where('assigned_to', $assignedTo);
+        }
 
         if ($status) {
             if ($status === 'completed') {
@@ -60,8 +64,8 @@ class TaskService
      */
     public function getTasksForUser(User $user): Collection
     {
-        if (!$user->couple) {
-            return new Collection();
+        if (! $user->couple) {
+            return new Collection;
         }
 
         $couple = $user->couple;
@@ -122,6 +126,7 @@ class TaskService
             }
 
             DB::commit();
+
             return $task;
         } catch (Exception $e) {
             DB::rollBack();
@@ -136,7 +141,7 @@ class TaskService
     {
         $task = CoupleTask::find($taskId);
 
-        if (!$task) {
+        if (! $task) {
             return null;
         }
 
@@ -159,7 +164,7 @@ class TaskService
     {
         $task = CoupleTask::find($taskId);
 
-        if (!$task) {
+        if (! $task) {
             throw new Exception('Task not found');
         }
 
@@ -179,7 +184,7 @@ class TaskService
     {
         $task = CoupleTask::find($taskId);
 
-        if (!$task) {
+        if (! $task) {
             return false;
         }
 

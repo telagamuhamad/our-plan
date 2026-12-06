@@ -2,18 +2,26 @@
 
 namespace App\Services\Api;
 
+use App\Models\Saving;
+use App\Models\User;
 use App\Repositories\SavingRepository;
 use App\Repositories\SavingTransactionRepository;
+use App\Services\SavingService as WebSavingService;
 use Illuminate\Support\Facades\Auth;
 
-class SavingService{
+class SavingService
+{
     protected $repository;
+
     protected $savingTransactionRepository;
 
-    public function __construct(SavingRepository $repository, SavingTransactionRepository $savingTransactionRepository)
+    protected $webSavingService;
+
+    public function __construct(SavingRepository $repository, SavingTransactionRepository $savingTransactionRepository, WebSavingService $webSavingService)
     {
         $this->repository = $repository;
         $this->savingTransactionRepository = $savingTransactionRepository;
+        $this->webSavingService = $webSavingService;
     }
 
     public function getAllSavings()
@@ -55,16 +63,40 @@ class SavingService{
             'saving_id' => $sourceSaving->id,
             'type' => 'transfer',
             'amount' => $amount,
-            'note' => 'Transfer ke ' . $targetSaving->name,
-            'actor_user_id' => $user->id
+            'note' => 'Transfer ke '.$targetSaving->name,
+            'actor_user_id' => $user->id,
         ]);
 
         $this->savingTransactionRepository->create([
             'saving_id' => $targetSaving->id,
             'type' => 'transfer',
             'amount' => $amount,
-            'note' => 'Transfer dari ' . $sourceSaving->name,
-            'actor_user_id' => $user->id
+            'note' => 'Transfer dari '.$sourceSaving->name,
+            'actor_user_id' => $user->id,
         ]);
+    }
+
+    /**
+     * Get savings with upcoming deadlines visible to the user.
+     */
+    public function getUpcomingDeadlines(User $user, int $days = 7)
+    {
+        return $this->webSavingService->getUpcomingDeadlines($user, $days);
+    }
+
+    /**
+     * Get overdue savings visible to the user.
+     */
+    public function getOverdueSavings(User $user)
+    {
+        return $this->webSavingService->getOverdueSavings($user);
+    }
+
+    /**
+     * Mark saving as completed and notify the partner.
+     */
+    public function markAsCompleted(Saving $saving, User $actor): bool
+    {
+        return (bool) $this->webSavingService->markAsCompleted($saving, $actor);
     }
 }

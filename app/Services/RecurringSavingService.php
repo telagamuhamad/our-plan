@@ -30,12 +30,12 @@ class RecurringSavingService
     public function create(array $payload, User $user)
     {
         $saving = Saving::find($payload['saving_id']);
-        if (!$saving) {
+        if (! $saving) {
             throw new Exception('Saving not found');
         }
 
         $startDate = Carbon::parse($payload['start_date']);
-        $nextRunDate = match($payload['frequency']) {
+        $nextRunDate = match ($payload['frequency']) {
             'daily' => $startDate->copy()->addDay(),
             'weekly' => $startDate->copy()->addWeek(),
             'biweekly' => $startDate->copy()->addWeeks(2),
@@ -58,7 +58,7 @@ class RecurringSavingService
     public function update($id, array $payload)
     {
         $recurring = $this->find($id);
-        if (!$recurring) {
+        if (! $recurring) {
             throw new Exception('Recurring saving not found');
         }
 
@@ -66,7 +66,7 @@ class RecurringSavingService
         if (isset($payload['frequency']) && $payload['frequency'] !== $recurring->frequency) {
             $baseDate = $recurring->last_run_date ? Carbon::parse($recurring->last_run_date) : Carbon::parse($recurring->start_date);
 
-            $payload['next_run_date'] = match($payload['frequency']) {
+            $payload['next_run_date'] = match ($payload['frequency']) {
                 'daily' => $baseDate->copy()->addDay(),
                 'weekly' => $baseDate->copy()->addWeek(),
                 'biweekly' => $baseDate->copy()->addWeeks(2),
@@ -81,7 +81,7 @@ class RecurringSavingService
     public function delete($id)
     {
         $recurring = $this->find($id);
-        if (!$recurring) {
+        if (! $recurring) {
             return false;
         }
 
@@ -91,7 +91,7 @@ class RecurringSavingService
     public function pause($id)
     {
         $recurring = $this->find($id);
-        if (!$recurring) {
+        if (! $recurring) {
             throw new Exception('Recurring saving not found');
         }
 
@@ -101,7 +101,7 @@ class RecurringSavingService
     public function resume($id)
     {
         $recurring = $this->find($id);
-        if (!$recurring) {
+        if (! $recurring) {
             throw new Exception('Recurring saving not found');
         }
 
@@ -111,7 +111,7 @@ class RecurringSavingService
     public function skip($id)
     {
         $recurring = $this->find($id);
-        if (!$recurring) {
+        if (! $recurring) {
             throw new Exception('Recurring saving not found');
         }
 
@@ -120,7 +120,7 @@ class RecurringSavingService
 
     public function processDeposit(RecurringSaving $recurring)
     {
-        if (!$recurring->isDue) {
+        if (! $recurring->isDue) {
             return false;
         }
 
@@ -133,7 +133,7 @@ class RecurringSavingService
                 'saving_id' => $saving->id,
                 'type' => 'deposit',
                 'amount' => $recurring->amount,
-                'note' => 'Auto-deposit: ' . ($recurring->name ?? $recurring->formatted_frequency),
+                'note' => 'Auto-deposit: '.($recurring->name ?? $recurring->formatted_frequency),
                 'actor_user_id' => $recurring->user_id,
             ]);
 
@@ -192,10 +192,11 @@ class RecurringSavingService
             'total' => $recurrings->count(),
             'active' => $recurrings->where('is_active', true)->whereNull('paused_at')->count(),
             'paused' => $recurrings->whereNotNull('paused_at')->count(),
-            'due' => $recurrings->filter(fn($r) => $r->is_due)->count(),
+            'due' => $recurrings->filter(fn ($r) => $r->is_due)->count(),
             'total_deposited' => $recurrings->sum('total_deposited_amount'),
-            'monthly_total' => $recurrings->active()
-                ->filter(fn($r) => $r->frequency === 'monthly')
+            // Collection tidak punya scope active(); pakai filter yang setara.
+            'monthly_total' => $recurrings->where('is_active', true)->whereNull('paused_at')
+                ->filter(fn ($r) => $r->frequency === 'monthly')
                 ->sum('amount'),
         ];
     }

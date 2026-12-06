@@ -10,6 +10,10 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (DB::connection()->getDriverName() !== 'mysql') {
+            return;
+        }
+
         DB::statement("ALTER TABLE notifications MODIFY COLUMN type ENUM('reaction', 'comment', 'mention', 'mood_check_in', 'mood_update', 'missing_you') DEFAULT 'reaction'");
     }
 

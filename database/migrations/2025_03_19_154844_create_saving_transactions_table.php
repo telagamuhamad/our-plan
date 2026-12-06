@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->unsignedBigInteger('saving_id')->nullable();
             $table->string('type')->nullable();
-            $table->decimal('amount', 15,2)->nullable();
+            $table->decimal('amount', 15, 2)->nullable();
             $table->longText('note')->nullable();
             $table->timestamps();
             $table->softDeletes();

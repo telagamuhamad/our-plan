@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches-ignore: [main] # push ke main sudah ditangani deploy.yml
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Pest + Pint + composer audit (PHP 8.4.27)
+    runs-on: ubuntu-latest
+    # Versi PHP dikunci persis ke 8.4.27, sama dengan .php-version dan
+    # composer.json (config.platform.php).
+    container: php:8.4.27-cli
+    env:
+      COMPOSER_CACHE_DIR: /tmp/composer-cache
+
+    steps:
+      - name: Install system packages
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git unzip curl ca-certificates
+
+      - uses: actions/checkout@v4
+
+      - name: Install Composer (checksum verified)
+        run: |
+          curl -fsSL -o /usr/local/bin/composer https://getcomposer.org/download/latest-2.x/composer.phar
+          echo "$(curl -fsSL https://getcomposer.org/download/latest-2.x/composer.phar.sha256)  /usr/local/bin/composer" | sha256sum -c -
+          chmod +x /usr/local/bin/composer
+          php -v
+          composer --version
+
+      - name: Cache Composer packages
+        uses: actions/cache@v4
+        with:
+          path: /tmp/composer-cache
+          key: composer-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-
+
+      - name: Install dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Prepare .env
+        # Nilai untuk test diambil dari phpunit.xml; file ini hanya perlu ada.
+        run: cp .env.example .env
+
+      - name: Pint (code style)
+        run: vendor/bin/pint --test
+
+      - name: Tests (Pest)
+        run: php artisan test
+
+      - name: composer audit
+        run: composer audit

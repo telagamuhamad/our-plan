@@ -15,8 +15,11 @@ return new class extends Migration
             $table->string('username')->nullable()->unique()->after('name');
         });
 
-        // Generate username from existing users' email
-        \DB::statement('UPDATE users SET username = SUBSTRING_INDEX(email, "@", 1) WHERE username IS NULL');
+        // Generate username from existing users' email (MySQL only; fresh
+        // non-MySQL databases have no rows to backfill at migration time).
+        if (DB::connection()->getDriverName() === 'mysql') {
+            DB::statement('UPDATE users SET username = SUBSTRING_INDEX(email, "@", 1) WHERE username IS NULL');
+        }
     }
 
     /**

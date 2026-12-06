@@ -15,8 +15,8 @@ return new class extends Migration
             $table->id();
             $table->unsignedBigInteger('user_id')->nullable();
             $table->string('name')->nullable();
-            $table->decimal('target_amount', 28,2)->nullable();
-            $table->decimal('current_amount', 28,2)->default(0);
+            $table->decimal('target_amount', 28, 2)->nullable();
+            $table->decimal('current_amount', 28, 2)->default(0);
             $table->timestamps();
             $table->softDeletes();
         });

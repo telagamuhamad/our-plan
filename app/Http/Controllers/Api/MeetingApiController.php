@@ -20,8 +20,11 @@ use Illuminate\Support\Facades\Mail;
 class MeetingApiController extends Controller
 {
     protected $service;
+
     protected $travelService;
+
     protected $userService;
+
     protected $webMeetingService;
 
     public function __construct(MeetingService $service, TravelService $travelService, UserService $userService, WebMeetingService $webMeetingService)
@@ -45,7 +48,7 @@ class MeetingApiController extends Controller
 
         // Loop meeting->travels to check travel visit date
         foreach ($meetings as $meeting) {
-            if (!empty($meeting->travels)) {
+            if (! empty($meeting->travels)) {
                 $isNeedUpdate = false;
                 $countDataNeedUpdate = 0;
                 foreach ($meeting->travels as $travel) {
@@ -61,7 +64,7 @@ class MeetingApiController extends Controller
 
         return response()->json([
             'meetings' => $meetings,
-            'user' => $user
+            'user' => $user,
         ], 200);
     }
 
@@ -74,7 +77,7 @@ class MeetingApiController extends Controller
 
         return response()->json([
             'success' => true,
-            'data' => $countdownData
+            'data' => $countdownData,
         ], 200);
     }
 
@@ -87,30 +90,30 @@ class MeetingApiController extends Controller
         return response()->json([
             'meeting' => $meeting,
             'travels' => $assignedTravels,
-            'travelling_user' => $userData
+            'travelling_user' => $userData,
         ], 200);
     }
 
-    public function store(MeetingRequest $request) 
+    public function store(MeetingRequest $request)
     {
         $user = Auth::user();
-    
+
         try {
             DB::beginTransaction();
-    
+
             $payload = [
                 'travelling_user_id' => $user->id,
                 'location' => $request->location,
                 'start_date' => $request->start_date,
                 'end_date' => $request->end_date,
                 'note' => $request->note,
-                'is_departure_transport_ready' => $request->is_departure_transport_ready,
-                'is_return_transport_ready' => $request->is_return_transport_ready,
-                'is_rest_place_ready' => $request->is_rest_place_ready
+                'is_departure_transport_ready' => $request->boolean('is_departure_transport_ready'),
+                'is_return_transport_ready' => $request->boolean('is_return_transport_ready'),
+                'is_rest_place_ready' => $request->boolean('is_rest_place_ready'),
             ];
-    
+
             $meeting = $this->service->createMeeting($payload);
-    
+
             DB::commit();
 
             // Send mail
@@ -118,19 +121,20 @@ class MeetingApiController extends Controller
             // foreach ($allUsers as $user) {
             //     Mail::to($user->email)->send(new MeetingConfirmationMail($meeting, $user->name));
             // }
-    
+
             return response()->json([
                 'success' => true,
                 'message' => 'Meeting created successfully.',
-                'data' => $meeting
+                'data' => $meeting,
             ], 200);
         } catch (Exception $e) {
             DB::rollBack();
             report($e);
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to create meeting.',
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
         }
     }
@@ -146,9 +150,9 @@ class MeetingApiController extends Controller
                 'start_date' => $request->start_date,
                 'end_date' => $request->end_date,
                 'note' => $request->note,
-                'is_departure_transport_ready' => $request->is_departure_transport_ready,
-                'is_return_transport_ready' => $request->is_return_transport_ready,
-                'is_rest_place_ready' => $request->is_rest_place_ready,
+                'is_departure_transport_ready' => $request->boolean('is_departure_transport_ready'),
+                'is_return_transport_ready' => $request->boolean('is_return_transport_ready'),
+                'is_rest_place_ready' => $request->boolean('is_rest_place_ready'),
             ];
 
             $this->service->updateMeeting($meetingId, $payload);
@@ -164,15 +168,16 @@ class MeetingApiController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => 'Meeting updated successfully.',
-                'data' => $meeting
+                'data' => $meeting,
             ], 200);
         } catch (Exception $e) {
             DB::rollBack();
             report($e);
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to update meeting.',
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
         }
     }
@@ -185,25 +190,26 @@ class MeetingApiController extends Controller
             $meeting = $this->service->findMeetingById($meetingId);
 
             $this->service->deleteMeeting($meetingId);
-            
+
             DB::commit();
 
             $allUsers = $this->userService->getAllUser();
             // foreach ($allUsers as $user) {
             //     Mail::to($user->email)->send(new MeetingCancellationMail($meeting, $user->name));
             // }
-            
+
             return response()->json([
                 'success' => true,
-                'message' => 'Meeting deleted successfully.'
+                'message' => 'Meeting deleted successfully.',
             ], 200);
         } catch (Exception $e) {
             DB::rollBack();
             report($e);
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to delete meeting.',
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
         }
     }
@@ -218,12 +224,12 @@ class MeetingApiController extends Controller
 
             return response()->json([
                 'success' => true,
-                'data' => $analytics
+                'data' => $analytics,
             ]);
         } catch (Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => $e->getMessage()
+                'message' => $e->getMessage(),
             ], 500);
         }
     }

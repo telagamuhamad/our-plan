@@ -17,3 +17,5 @@ yarn-error.log
 /.fleet
 /.idea
 /.vscode
+# Konfigurasi lokal tool security scanner (bukan bagian dari aplikasi)
+/.security

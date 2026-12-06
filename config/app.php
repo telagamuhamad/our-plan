@@ -11,10 +11,10 @@ return [
     'url' => env('APP_URL', 'http://localhost'),
 
     /*
-    | Dipertahankan dari Laravel 10. Rencana revamp (Fase 1) akan
-    | memindahkan penyimpanan waktu ke UTC beserta migrasi datanya.
+    | Zona waktu aplikasi kini env-driven (APP_TIMEZONE, default UTC).
+    | Tampilan waktu per-user (WIB/WIBT/WIT) ditangani di Fase 1.
     */
-    'timezone' => 'Asia/Jakarta',
+    'timezone' => env('APP_TIMEZONE', 'UTC'),
 
     'locale' => env('APP_LOCALE', 'en'),
 

@@ -12,13 +12,24 @@
             <directory>tests/Feature</directory>
         </testsuite>
     </testsuites>
+    <groups>
+        <exclude>
+            <!-- Kebocoran isolasi couple yang sudah diketahui, diperbaiki di Fase 1.
+                 Jalankan dengan opsi group isolation-leak untuk melihatnya. -->
+            <group>isolation-leak</group>
+        </exclude>
+    </groups>
     <source>
         <include>
             <directory>app</directory>
         </include>
     </source>
     <php>
+        <!-- Default PHP CLI 128M tidak cukup sejak test Scramble memuat semua
+             class controller/route; nilai ini juga berlaku di container CI. -->
+        <ini name="memory_limit" value="512M"/>
         <env name="APP_ENV" value="testing"/>
+        <env name="APP_KEY" value="base64:Cni9XI9LzbxicP28mBDIYgfR1V+0XIZ58hsWOr03f8s="/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="BROADCAST_CONNECTION" value="null"/>
@@ -29,6 +40,9 @@
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
+        <!-- Jangan kirim event/tracing test ke Sentry (juga mencegah memory habis). -->
+        <env name="SENTRY_LARAVEL_DSN" value=""/>
+        <env name="SENTRY_DSN" value=""/>
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>

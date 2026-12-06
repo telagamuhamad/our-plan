@@ -5,10 +5,10 @@ namespace App\Http\Controllers;
 use App\Http\Requests\SavingRequest;
 use App\Mail\SavingTransferMail;
 use App\Models\Saving;
-use App\Services\SavingService;
-use App\Services\SavingCategoryService;
-use App\Services\SavingTransactionService;
 use App\Services\RecurringSavingService;
+use App\Services\SavingCategoryService;
+use App\Services\SavingService;
+use App\Services\SavingTransactionService;
 use App\Services\UserService;
 use Exception;
 use Illuminate\Http\Request;
@@ -19,9 +19,13 @@ use Illuminate\Support\Facades\Mail;
 class SavingController extends Controller
 {
     protected $service;
+
     protected $userService;
+
     protected $savingTransactionService;
+
     protected $categoryService;
+
     protected $recurringSavingService;
 
     public function __construct(
@@ -57,12 +61,13 @@ class SavingController extends Controller
         })->groupBy('category_id')->mapWithKeys(function ($group, $categoryId) use ($allCategories) {
             $category = $allCategories->firstWhere('id', $categoryId);
             $name = $category ? $category->name : 'Uncategorized';
+
             return [$name => $group->sum('current_amount')];
         });
 
         // Get upcoming deadlines and overdue savings
-        $upcomingDeadlines = $this->service->getUpcomingDeadlines(7);
-        $overdueSavings = $this->service->getOverdueSavings();
+        $upcomingDeadlines = $this->service->getUpcomingDeadlines(Auth::user(), 7);
+        $overdueSavings = $this->service->getOverdueSavings(Auth::user());
 
         return view('savings.index', [
             'savings' => $savings,
@@ -83,16 +88,18 @@ class SavingController extends Controller
 
         $savingTransactions = $this->savingTransactionService->getTransactionsBySavingId($saving->id);
         $recurringSavings = $this->recurringSavingService->getBySavingId($id);
+
         return view('savings.show', [
             'saving' => $saving,
             'savingTransactions' => $savingTransactions,
-            'recurringSavings' => $recurringSavings
+            'recurringSavings' => $recurringSavings,
         ]);
     }
 
     public function create()
     {
         $categories = $this->categoryService->getAllCategories();
+
         return view('savings.create', compact('categories'));
     }
 
@@ -117,6 +124,7 @@ class SavingController extends Controller
         } catch (Exception $e) {
             DB::rollBack();
             report($e);
+
             return back()->with('error', 'Something went wrong.');
         }
     }
@@ -129,9 +137,10 @@ class SavingController extends Controller
         }
 
         $categories = $this->categoryService->getAllCategories();
+
         return view('savings.edit', [
             'saving' => $saving,
-            'categories' => $categories
+            'categories' => $categories,
         ]);
     }
 
@@ -156,6 +165,7 @@ class SavingController extends Controller
         } catch (Exception $e) {
             DB::rollBack();
             report($e);
+
             return back()->with('error', 'Something went wrong.');
         }
     }
@@ -177,7 +187,7 @@ class SavingController extends Controller
         $savings = $this->service->getAllSavings();
 
         return view('savings.transfer', [
-            'savings' => $savings
+            'savings' => $savings,
         ]);
     }
 
@@ -214,6 +224,7 @@ class SavingController extends Controller
         } catch (Exception $e) {
             DB::rollBack();
             report($e);
+
             // return back()->with('error', 'Something went wrong.');
             return back()->with('error', $e->getMessage());
         }
@@ -224,12 +235,12 @@ class SavingController extends Controller
      */
     public function markCompleted($id)
     {
+        $user = Auth::user();
         $saving = $this->service->findSaving($id);
-        if (empty($saving)) {
+        if (empty($saving) || ! $saving->isVisibleTo($user)) {
             return back()->with('error', 'Saving not found.');
         }
 
-        $user = Auth::user();
         $this->service->markAsCompleted($saving, $user);
 
         return back()->with('success', 'Saving marked as completed.');

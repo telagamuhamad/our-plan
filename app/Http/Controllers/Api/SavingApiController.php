@@ -2,22 +2,22 @@
 
 namespace App\Http\Controllers\Api;
 
-use Exception;
-use Illuminate\Http\Request;
-use App\Services\Api\UserService;
-use App\Services\Api\SavingService;
-use App\Mail\SavingTransferMail;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\SavingRequest;
+use App\Services\Api\SavingService;
 use App\Services\Api\SavingTransactionService;
-use Illuminate\Support\Facades\Mail;
+use App\Services\Api\UserService;
+use Exception;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class SavingApiController extends Controller
 {
     protected $service;
+
     protected $userService;
+
     protected $savingTransactionService;
 
     public function __construct(SavingService $service, UserService $userService, SavingTransactionService $savingTransactionService)
@@ -50,7 +50,7 @@ class SavingApiController extends Controller
             'savings' => $savings,
             'categoryData' => $categoryData,
             'categories' => $categories,
-            'selectedCategory' => $selectedCategory
+            'selectedCategory' => $selectedCategory,
         ], 200);
     }
 
@@ -60,7 +60,7 @@ class SavingApiController extends Controller
         if (empty($saving)) {
             return response()->json([
                 'success' => false,
-                'message' => 'Saving not found.'
+                'message' => 'Saving not found.',
             ], 404);
         }
 
@@ -69,7 +69,7 @@ class SavingApiController extends Controller
         return response()->json([
             'success' => true,
             'saving' => $saving,
-            'transactions' => $transactions
+            'transactions' => $transactions,
         ], 200);
     }
 
@@ -92,7 +92,7 @@ class SavingApiController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => 'Saving created successfully.',
-                'saving' => $saving
+                'saving' => $saving,
             ], 201);
         } catch (Exception $e) {
             DB::rollBack();
@@ -101,7 +101,7 @@ class SavingApiController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to create saving.',
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ], 400);
         }
     }
@@ -127,7 +127,7 @@ class SavingApiController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => 'Saving updated successfully.',
-                'saving' => $saving
+                'saving' => $saving,
             ], 200);
         } catch (Exception $e) {
             DB::rollBack();
@@ -136,7 +136,7 @@ class SavingApiController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to update saving.',
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ], 400);
         }
     }
@@ -147,7 +147,7 @@ class SavingApiController extends Controller
         if (empty($saving)) {
             return response()->json([
                 'success' => false,
-                'message' => 'Saving not found.'
+                'message' => 'Saving not found.',
             ], 404);
         }
 
@@ -160,15 +160,16 @@ class SavingApiController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Saving deleted successfully.'
+                'message' => 'Saving deleted successfully.',
             ], 200);
         } catch (Exception $e) {
             DB::rollBack();
             report($e);
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to delete saving.',
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ], 400);
         }
     }
@@ -188,7 +189,7 @@ class SavingApiController extends Controller
         if ($sourceSaving->current_amount < $amount) {
             return response()->json([
                 'success' => false,
-                'message' => 'Saldo tidak cukup untuk melakukan transfer.'
+                'message' => 'Saldo tidak cukup untuk melakukan transfer.',
             ], 400);
         }
 
@@ -201,7 +202,7 @@ class SavingApiController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Transfer successful.'
+                'message' => 'Transfer successful.',
             ], 200);
         } catch (Exception $e) {
             DB::rollBack();
@@ -210,7 +211,7 @@ class SavingApiController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to transfer.',
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ], 400);
         }
     }
@@ -222,12 +223,12 @@ class SavingApiController extends Controller
     {
         $days = $request->get('days', 7);
 
-        $savings = $this->service->getUpcomingDeadlines((int) $days);
+        $savings = $this->service->getUpcomingDeadlines(Auth::user(), (int) $days);
 
         return response()->json([
             'success' => true,
             'savings' => $savings,
-            'count' => $savings->count()
+            'count' => $savings->count(),
         ], 200);
     }
 
@@ -236,12 +237,12 @@ class SavingApiController extends Controller
      */
     public function overdue()
     {
-        $savings = $this->service->getOverdueSavings();
+        $savings = $this->service->getOverdueSavings(Auth::user());
 
         return response()->json([
             'success' => true,
             'savings' => $savings,
-            'count' => $savings->count()
+            'count' => $savings->count(),
         ], 200);
     }
 
@@ -250,15 +251,17 @@ class SavingApiController extends Controller
      */
     public function markCompleted($id)
     {
+        $user = Auth::user();
         $saving = $this->service->findSaving($id);
-        if (empty($saving)) {
+
+        // Tabungan couple lain dijawab 404 (bukan 403) supaya keberadaannya tidak bocor.
+        if (empty($saving) || ! $saving->isVisibleTo($user)) {
             return response()->json([
                 'success' => false,
-                'message' => 'Saving not found.'
+                'message' => 'Saving not found.',
             ], 404);
         }
 
-        $user = Auth::user();
         $this->service->markAsCompleted($saving, $user);
 
         $saving->refresh();
@@ -266,7 +269,7 @@ class SavingApiController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Saving marked as completed.',
-            'saving' => $saving
+            'saving' => $saving,
         ], 200);
     }
 }

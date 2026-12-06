@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 class RecurringSavingController extends Controller
 {
     protected $recurringSavingService;
+
     protected $savingService;
 
     public function __construct(
@@ -21,8 +22,11 @@ class RecurringSavingController extends Controller
 
     public function index(Request $request)
     {
-        if ($request->ajax()) {
+        // Klien API (Accept: application/json) juga dapat JSON; view
+        // recurring-savings.index tidak ada sehingga dulu selalu 500.
+        if ($request->ajax() || $request->wantsJson()) {
             $recurrings = $this->recurringSavingService->getAllForUser($request->user());
+
             return response()->json(['data' => $recurrings]);
         }
 
@@ -41,12 +45,12 @@ class RecurringSavingController extends Controller
     {
         $recurring = $this->recurringSavingService->find($id);
 
-        if (!$recurring) {
-            return back()->with('error', 'Recurring saving not found.');
+        if (! $recurring) {
+            return $this->notFound($request);
         }
 
         if ($recurring->user_id !== $request->user()->id) {
-            return back()->with('error', 'Unauthorized.');
+            return $this->notFound($request);
         }
 
         return response()->json(['data' => $recurring]);
@@ -81,7 +85,8 @@ class RecurringSavingController extends Controller
                     'error' => $e->getMessage(),
                 ], 500);
             }
-            return back()->with('error', 'Gagal membuat auto-save: ' . $e->getMessage());
+
+            return back()->with('error', 'Gagal membuat auto-save: '.$e->getMessage());
         }
     }
 
@@ -96,12 +101,12 @@ class RecurringSavingController extends Controller
 
         $recurring = $this->recurringSavingService->find($id);
 
-        if (!$recurring) {
-            return back()->with('error', 'Recurring saving not found.');
+        if (! $recurring) {
+            return $this->notFound($request);
         }
 
         if ($recurring->user_id !== $request->user()->id) {
-            return back()->with('error', 'Unauthorized.');
+            return $this->notFound($request);
         }
 
         try {
@@ -122,7 +127,8 @@ class RecurringSavingController extends Controller
                     'error' => $e->getMessage(),
                 ], 500);
             }
-            return back()->with('error', 'Gagal memperbarui auto-save: ' . $e->getMessage());
+
+            return back()->with('error', 'Gagal memperbarui auto-save: '.$e->getMessage());
         }
     }
 
@@ -130,12 +136,12 @@ class RecurringSavingController extends Controller
     {
         $recurring = $this->recurringSavingService->find($id);
 
-        if (!$recurring) {
-            return back()->with('error', 'Recurring saving not found.');
+        if (! $recurring) {
+            return $this->notFound($request);
         }
 
         if ($recurring->user_id !== $request->user()->id) {
-            return back()->with('error', 'Unauthorized.');
+            return $this->notFound($request);
         }
 
         $this->recurringSavingService->delete($id);
@@ -151,12 +157,12 @@ class RecurringSavingController extends Controller
     {
         $recurring = $this->recurringSavingService->find($id);
 
-        if (!$recurring) {
-            return back()->with('error', 'Recurring saving not found.');
+        if (! $recurring) {
+            return $this->notFound($request);
         }
 
         if ($recurring->user_id !== $request->user()->id) {
-            return back()->with('error', 'Unauthorized.');
+            return $this->notFound($request);
         }
 
         try {
@@ -177,7 +183,8 @@ class RecurringSavingController extends Controller
                     'error' => $e->getMessage(),
                 ], 500);
             }
-            return back()->with('error', 'Gagal menjeda auto-save: ' . $e->getMessage());
+
+            return back()->with('error', 'Gagal menjeda auto-save: '.$e->getMessage());
         }
     }
 
@@ -185,12 +192,12 @@ class RecurringSavingController extends Controller
     {
         $recurring = $this->recurringSavingService->find($id);
 
-        if (!$recurring) {
-            return back()->with('error', 'Recurring saving not found.');
+        if (! $recurring) {
+            return $this->notFound($request);
         }
 
         if ($recurring->user_id !== $request->user()->id) {
-            return back()->with('error', 'Unauthorized.');
+            return $this->notFound($request);
         }
 
         try {
@@ -211,7 +218,8 @@ class RecurringSavingController extends Controller
                     'error' => $e->getMessage(),
                 ], 500);
             }
-            return back()->with('error', 'Gagal melanjutkan auto-save: ' . $e->getMessage());
+
+            return back()->with('error', 'Gagal melanjutkan auto-save: '.$e->getMessage());
         }
     }
 
@@ -219,12 +227,12 @@ class RecurringSavingController extends Controller
     {
         $recurring = $this->recurringSavingService->find($id);
 
-        if (!$recurring) {
-            return back()->with('error', 'Recurring saving not found.');
+        if (! $recurring) {
+            return $this->notFound($request);
         }
 
         if ($recurring->user_id !== $request->user()->id) {
-            return back()->with('error', 'Unauthorized.');
+            return $this->notFound($request);
         }
 
         try {
@@ -245,7 +253,8 @@ class RecurringSavingController extends Controller
                     'error' => $e->getMessage(),
                 ], 500);
             }
-            return back()->with('error', 'Gagal melewati jadwal: ' . $e->getMessage());
+
+            return back()->with('error', 'Gagal melewati jadwal: '.$e->getMessage());
         }
     }
 
@@ -254,5 +263,22 @@ class RecurringSavingController extends Controller
         $stats = $this->recurringSavingService->getStatsForUser($request->user());
 
         return response()->json(['data' => $stats]);
+    }
+
+    /**
+     * Data tidak ada atau bukan milik user. Untuk API dijawab 404 JSON
+     * (keberadaan data milik orang lain tidak dibocorkan); untuk web tetap
+     * redirect kembali dengan pesan seperti sebelumnya.
+     */
+    private function notFound(Request $request)
+    {
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Recurring saving not found.',
+            ], 404);
+        }
+
+        return back()->with('error', 'Recurring saving not found.');
     }
 }

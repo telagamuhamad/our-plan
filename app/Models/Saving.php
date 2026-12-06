@@ -72,6 +72,7 @@ class Saving extends Model
         if ($this->target_amount == 0 || $this->is_shared) {
             return 0;
         }
+
         return min(100, round($this->current_amount / $this->target_amount * 100, 2));
     }
 
@@ -80,9 +81,10 @@ class Saving extends Model
      */
     public function getFormattedTargetDateAttribute()
     {
-        if (!$this->target_date) {
+        if (! $this->target_date) {
             return null;
         }
+
         return Carbon::parse($this->target_date)->format('j F Y');
     }
 
@@ -91,7 +93,7 @@ class Saving extends Model
      */
     public function getDaysRemainingAttribute()
     {
-        if (!$this->target_date) {
+        if (! $this->target_date) {
             return null;
         }
 
@@ -110,7 +112,7 @@ class Saving extends Model
      */
     public function getIsOverdueAttribute()
     {
-        if (!$this->target_date || $this->completed_at || $this->is_shared) {
+        if (! $this->target_date || $this->completed_at || $this->is_shared) {
             return false;
         }
 
@@ -130,7 +132,7 @@ class Saving extends Model
      */
     public function getDailySavingNeededAttribute()
     {
-        if (!$this->target_date || $this->is_shared || $this->completed_at) {
+        if (! $this->target_date || $this->is_shared || $this->completed_at) {
             return null;
         }
 
@@ -150,6 +152,7 @@ class Saving extends Model
             if ($remainingAmount <= 0) {
                 return 0;
             }
+
             return $remainingAmount / max(1, $monthsRemaining);
         }
 
@@ -208,7 +211,7 @@ class Saving extends Model
      */
     public function getCountdownAttribute()
     {
-        if (!$this->target_date || $this->completed_at) {
+        if (! $this->target_date || $this->completed_at) {
             return null;
         }
 
@@ -249,6 +252,48 @@ class Saving extends Model
     }
 
     /**
+     * Scope ke tabungan yang boleh dilihat user: milik dia, milik pasangannya,
+     * atau tabungan bersama (user_id NULL, konvensi lama aplikasi ini).
+     *
+     * Catatan: tabungan dengan user_id NULL belum terikat ke couple tertentu.
+     * Itu diselesaikan di Fase 1 lewat kolom couple_id + backfill.
+     */
+    public function scopeVisibleTo($query, User $user)
+    {
+        $ids = static::visibleOwnerIds($user);
+
+        return $query->where(function ($q) use ($ids) {
+            $q->whereIn('user_id', $ids)->orWhereNull('user_id');
+        });
+    }
+
+    /**
+     * Apakah tabungan ini boleh diakses oleh user (lihat scopeVisibleTo).
+     */
+    public function isVisibleTo(User $user): bool
+    {
+        return $this->user_id === null
+            || in_array((int) $this->user_id, static::visibleOwnerIds($user), true);
+    }
+
+    /**
+     * ID pemilik yang tabungannya boleh dilihat user: dirinya dan pasangannya.
+     *
+     * @return array<int, int>
+     */
+    protected static function visibleOwnerIds(User $user): array
+    {
+        $ids = [(int) $user->id];
+
+        $partner = $user->partner();
+        if ($partner) {
+            $ids[] = (int) $partner->id;
+        }
+
+        return $ids;
+    }
+
+    /**
      * Scope for overdue savings
      */
     public function scopeOverdue($query)
@@ -285,12 +330,13 @@ class Saving extends Model
      */
     public function checkAndMarkCompleted(): bool
     {
-        if ($this->is_shared || !$this->target_amount) {
+        if ($this->is_shared || ! $this->target_amount) {
             return false;
         }
 
-        if ($this->current_amount >= $this->target_amount && !$this->completed_at) {
+        if ($this->current_amount >= $this->target_amount && ! $this->completed_at) {
             $this->update(['completed_at' => now()]);
+
             return true;
         }
 
@@ -302,7 +348,7 @@ class Saving extends Model
      */
     public function getNextMilestone(): ?int
     {
-        if ($this->is_shared || !$this->target_amount) {
+        if ($this->is_shared || ! $this->target_amount) {
             return null;
         }
 

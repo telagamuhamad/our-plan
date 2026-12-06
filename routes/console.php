@@ -12,6 +12,8 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 // Dipindahkan dari App\Console\Kernel (Laravel 10).
-Schedule::command(SendMeetingReminders::class)->dailyAt('08:00');
-Schedule::command(GenerateDailyQuestion::class)->dailyAt('06:00');
-Schedule::command(ProcessRecurringSavings::class)->dailyAt('00:30');
+// Timezone app sekarang UTC, jadi jam jadwal dikunci ke WIB secara eksplisit
+// supaya tetap jalan di jam yang sama seperti sebelumnya.
+Schedule::command(SendMeetingReminders::class)->dailyAt('08:00')->timezone('Asia/Jakarta');
+Schedule::command(GenerateDailyQuestion::class)->dailyAt('06:00')->timezone('Asia/Jakarta');
+Schedule::command(ProcessRecurringSavings::class)->dailyAt('00:30')->timezone('Asia/Jakarta');
