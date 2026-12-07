@@ -24,6 +24,7 @@ enum NotificationType: string
     case SavingOverdue = 'saving_overdue';
     case QuestionAnswered = 'question_answered';
     case PartnerFree = 'partner_free';
+    case MeetingStory = 'meeting_story';
 
     /**
      * @return list<string>

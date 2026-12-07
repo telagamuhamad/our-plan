@@ -14,7 +14,8 @@ _Terakhir diperbarui: 6 Desember 2026_
 | Fase 1: API v1 inti | ✅ Selesai | 1a isolasi data, 1b notifikasi string + uang integer, 1c media privat + WebP, 1d fondasi v1 (auth/me/couple, Sanctum SPA), 1e 89 endpoint fitur + Policy, 1f `GET /v1/home`. 229 test hijau. `/api` lama tetap hidup |
 | Fase 2: Kerangka PWA | ✅ Selesai | React 19 + TS + Vite 8 + Tailwind 4 di `/app`, design token terang/gelap (kontras diuji), 9 komponen dasar, bottom nav + side rail, auth/pairing/onboarding, manifest + ikon + service worker. 243 test backend + 63 test frontend hijau. Dicek di browser: daftar → pairing dua akun → onboarding → beranda |
 | Fase 3: Fitur harian | ✅ Dibangun (uji pakai 1 minggu menunggu deploy HTTPS) | Beranda lengkap, status kesibukan, Momen (feed, foto/teks, reaksi, komentar), Kangen + Web Push (queue, jam tenang, status Tidur), halaman notifikasi. 274 test backend (9 test foto gagal hanya di PHP lokal tanpa WebP; hijau di CI) + 75 test frontend. Dicek di browser ukuran HP |
-| Fase 4–6 | ⬜ Belum mulai | |
+| Fase 4: Fitur perencanaan | ✅ Dibangun | Rencana (ketemuan + checklist, perjalanan + foto + jurnal, Cerita Ketemuan pengganti rating), goals & tugas, Tabungan (transaksi, transfer, kategori, setoran rutin, grafik aku/dia, ekspor CSV), Galeri bersama. 284 test backend (10 test foto gagal hanya di PHP lokal tanpa WebP; hijau di CI) + 83 test frontend. Dicek di browser ukuran HP. Perlu `php artisan migrate` |
+| Fase 5–6 | ⬜ Belum mulai | |
 
 ---
 
@@ -113,7 +114,7 @@ Aturan versi:
 | Animasi | Motion (framer-motion), ringan | Menghormati `prefers-reduced-motion` |
 | Tanggal | date-fns + `date-fns-tz` | Locale `id` |
 | PWA | `vite-plugin-pwa` (Workbox) | |
-| Chart | Recharts (hanya di halaman tabungan) | Lazy load |
+| Chart | HTML/CSS sendiri (hanya di halaman tabungan) | Cukup untuk satu grafik batang; tanpa dependensi tambahan |
 
 ---
 
@@ -600,10 +601,17 @@ Catatan dan sisa pekerjaan:
 - Ditunda: merekam voice note dan edit momen dari UI (Fase 5), pengingat ketemuan / tanggal spesial / milestone tabungan (Fase 4–5)
 
 ### Fase 4: Fitur perencanaan
-- [ ] Rencana: ketemuan (checklist persiapan), perjalanan, foto, jurnal, cerita ketemuan
-- [ ] Goals & tasks
-- [ ] Tabungan: target, transaksi, kategori, setoran rutin, summary + insight (chart)
-- [ ] Galeri bersama
+- [x] Rencana: ketemuan (checklist persiapan), perjalanan, foto, jurnal, cerita ketemuan
+  - Tab Rencana (`/plans?tab=meetings|trips|goals`), detail ketemuan/perjalanan/goal. Checklist persiapan dicentang langsung (optimistic).
+  - **Cerita Ketemuan menggantikan rating bintang**: tiap orang menulis momen favorit + maks. 3 foto setelah ketemuan dimulai; cerita pasangan baru terbuka setelah menulis ceritamu sendiri. Tabel `meeting_stories` + `meeting_story_photos` (migrasi `2026_12_09_000000`); komentar `meeting_feedbacks` lama di-backfill jadi cerita. Tabel lama dibiarkan sampai Fase 5. Notifikasi `meeting_story` ke pasangan saat cerita pertama ditulis.
+- [x] Goals & tasks: daftar tugas dengan filter Semua/Tugasku/Tugas dia, centang cepat, goal dengan progres tugas.
+- [x] Tabungan: target, transaksi, kategori, setoran rutin, summary + insight (chart)
+  - Setor/tarik, pindah saldo, tandai tercapai, kategori (bawaan + buatan sendiri), setoran rutin (jeda/lanjut/lewati sekali).
+  - 14 endpoint analitik lama diganti 2: `GET /v1/savings/insights?months=` (setoran per bulan aku vs dia, rata-rata, bulan terbaik; transfer tidak dihitung) dan `GET /v1/savings/export` (CSV, aman dari formula injection).
+  - Grafik batang bertumpuk aku/dia dibuat dengan HTML/CSS (tanpa Recharts): legenda, tooltip hover/tap, tampilan tabel, warna seri tervalidasi CVD/kontras untuk tema terang & gelap (`--series-me`, `--series-partner`).
+- [x] Galeri bersama: `GET /v1/gallery?source=all|moment|trip|story` (gabungan foto momen, perjalanan, cerita ketemuan), dikelompokkan per bulan di PWA.
+
+**Setelah pull:** jalankan `php artisan migrate` (tabel cerita ketemuan).
 
 **Selesai bila:** semua fitur versi lama tersedia di PWA (feature parity).
 

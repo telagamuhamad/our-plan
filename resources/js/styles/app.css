@@ -25,6 +25,10 @@
     --accent: #7fa38a;
     --accent-2: #e9b872;
     --danger: #b8472f;
+    /* Grafik "aku vs dia": koral + biru, lolos cek CVD/kontras (dataviz validate_palette, terhadap --surface). */
+    --series-me: #c8645a;
+    --series-partner: #257de0;
+    --chart-grid: #eae1d7;
     --shadow-card: 0 1px 2px rgb(43 37 35 / 0.04), 0 4px 16px rgb(43 37 35 / 0.06);
     --card-ring: transparent;
 }
@@ -45,6 +49,9 @@
     --accent: #93b89e;
     --accent-2: #e2b66f;
     --danger: #e06c52;
+    --series-me: #d9705f;
+    --series-partner: #338ced;
+    --chart-grid: #3a3431;
     /* Mode gelap: border halus, bukan bayangan. */
     --shadow-card: none;
     --card-ring: var(--border);

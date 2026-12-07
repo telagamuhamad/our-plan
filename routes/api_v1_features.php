@@ -1,9 +1,11 @@
 <?php
 
+use App\Http\Controllers\Api\V1\GalleryController;
 use App\Http\Controllers\Api\V1\GoalController;
 use App\Http\Controllers\Api\V1\HomeController;
 use App\Http\Controllers\Api\V1\JournalController;
 use App\Http\Controllers\Api\V1\MeetingController;
+use App\Http\Controllers\Api\V1\MeetingStoryController;
 use App\Http\Controllers\Api\V1\MissingYouController;
 use App\Http\Controllers\Api\V1\MomentCommentController;
 use App\Http\Controllers\Api\V1\MomentController;
@@ -14,6 +16,7 @@ use App\Http\Controllers\Api\V1\QuestionController;
 use App\Http\Controllers\Api\V1\RecurringSavingController;
 use App\Http\Controllers\Api\V1\SavingCategoryController;
 use App\Http\Controllers\Api\V1\SavingController;
+use App\Http\Controllers\Api\V1\SavingInsightController;
 use App\Http\Controllers\Api\V1\SavingTransactionController;
 use App\Http\Controllers\Api\V1\StatusController;
 use App\Http\Controllers\Api\V1\TaskController;
@@ -54,6 +57,11 @@ Route::get('home', HomeController::class)->name('home');
 // Ketemuan & perjalanan
 Route::get('meetings/next', [MeetingController::class, 'next'])->name('meetings.next');
 Route::apiResource('meetings', MeetingController::class);
+Route::get('meetings/{meeting}/stories', [MeetingStoryController::class, 'index'])->name('meetings.stories.index');
+Route::put('meetings/{meeting}/stories/mine', [MeetingStoryController::class, 'upsert'])->name('meetings.stories.upsert');
+Route::delete('meetings/{meeting}/stories/mine', [MeetingStoryController::class, 'destroy'])->name('meetings.stories.destroy');
+Route::post('meetings/{meeting}/stories/mine/photos', [MeetingStoryController::class, 'storePhoto'])->name('meetings.stories.photos.store');
+Route::delete('meetings/{meeting}/stories/mine/photos/{photo}', [MeetingStoryController::class, 'destroyPhoto'])->name('meetings.stories.photos.destroy');
 Route::apiResource('trips', TripController::class);
 Route::patch('trips/{trip}/photos/order', [TripPhotoController::class, 'reorder'])->name('trips.photos.order');
 Route::apiResource('trips.photos', TripPhotoController::class)->except(['show'])->scoped();
@@ -61,6 +69,7 @@ Route::post('journals/{journal}/favorite', [JournalController::class, 'favorite'
 Route::apiResource('journals', JournalController::class);
 
 // Momen
+Route::get('gallery', GalleryController::class)->name('gallery');
 Route::apiResource('moments', MomentController::class);
 Route::put('moments/{moment}/reaction', [MomentReactionController::class, 'update'])->name('moments.reaction.update');
 Route::delete('moments/{moment}/reaction', [MomentReactionController::class, 'destroy'])->name('moments.reaction.destroy');
@@ -84,6 +93,8 @@ Route::apiResource('tasks', TaskController::class);
 
 // Tabungan
 Route::get('savings/summary', [SavingController::class, 'summary'])->name('savings.summary');
+Route::get('savings/insights', [SavingInsightController::class, 'insights'])->name('savings.insights');
+Route::get('savings/export', [SavingInsightController::class, 'export'])->name('savings.export');
 Route::post('savings/transfers', [SavingTransactionController::class, 'transfer'])->name('savings.transfers.store');
 Route::apiResource('savings', SavingController::class);
 Route::get('savings/{saving}/transactions', [SavingTransactionController::class, 'index'])->name('savings.transactions.index');

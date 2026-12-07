@@ -171,3 +171,212 @@ export interface Couple {
     partner: User | null;
     created_at: string | null;
 }
+
+/* ---------- Fase 4: rencana & tabungan ---------- */
+
+export interface MeetingDetail extends Meeting {
+    checklist: { departure_transport: boolean; return_transport: boolean; rest_place: boolean };
+    trips_count?: number;
+    created_at: string | null;
+    updated_at: string | null;
+}
+
+export interface StoryPhoto {
+    id: number;
+    url: string;
+    thumb_url: string;
+    width: number | null;
+    height: number | null;
+}
+
+export interface MeetingStory {
+    id: number;
+    meeting_id: number;
+    highlight: string;
+    author?: User;
+    is_mine: boolean;
+    photos: StoryPhoto[];
+    created_at: string | null;
+    updated_at: string | null;
+}
+
+export interface MeetingStories {
+    can_write: boolean;
+    mine: MeetingStory | null;
+    /** Isi cerita pasangan null sampai aku menulis ceritaku. */
+    partner: { written: boolean; story: MeetingStory | null };
+}
+
+export interface Trip {
+    id: number;
+    destination: string;
+    visit_date: string | null;
+    completed: boolean;
+    meeting_id: number | null;
+    meeting?: { id: number; location: string | null; start_date: string | null } | null;
+    photos_count?: number;
+    journals_count?: number;
+    cover_thumb_url?: string | null;
+    created_at: string | null;
+    updated_at: string | null;
+}
+
+export interface TripPhoto {
+    id: number;
+    trip_id: number;
+    caption: string | null;
+    order: number;
+    url: string;
+    thumb_url: string;
+    width: number | null;
+    height: number | null;
+    uploaded_by: number | null;
+    created_at: string | null;
+}
+
+export type JournalMood = 'happy' | 'excited' | 'love' | 'sad' | 'tired' | 'adventurous' | 'relaxed' | 'surprised';
+
+export interface Journal {
+    id: number;
+    trip_id: number | null;
+    title: string;
+    content: string;
+    journal_date: string | null;
+    mood: JournalMood | null;
+    mood_emoji: string | null;
+    weather: string | null;
+    location: string | null;
+    is_favorite: boolean;
+    author?: User;
+    is_mine: boolean;
+    created_at: string | null;
+    updated_at: string | null;
+}
+
+export type GoalStatus = 'pending' | 'in_progress' | 'completed' | 'cancelled';
+export type GoalCategory = 'travel' | 'financial' | 'relationship' | 'personal' | 'health' | 'career' | 'other';
+
+export interface Goal {
+    id: number;
+    title: string;
+    description: string | null;
+    category: GoalCategory | null;
+    status: GoalStatus;
+    target_date: string | null;
+    progress: { total_tasks: number; completed_tasks: number; percentage: number };
+    created_by: number | null;
+    completed_at: string | null;
+    created_at: string | null;
+    updated_at: string | null;
+}
+
+export type Assignee = 'me' | 'partner' | 'both';
+
+export interface Task {
+    id: number;
+    goal_id: number | null;
+    title: string;
+    description: string | null;
+    priority: 'low' | 'medium' | 'high';
+    due_date: string | null;
+    assignee: Assignee;
+    is_completed: boolean;
+    completed_by: number | null;
+    completed_at: string | null;
+    reminder_enabled: boolean;
+    created_by: number | null;
+    created_at: string | null;
+    updated_at: string | null;
+}
+
+export interface GalleryItem {
+    key: string;
+    id: number;
+    source: 'trip' | 'moment' | 'story';
+    parent_id: number;
+    parent_title: string | null;
+    meeting_id: number | null;
+    caption: string | null;
+    url: string;
+    thumb_url: string;
+    width: number | null;
+    height: number | null;
+    taken_at: string | null;
+}
+
+export interface SavingCategory {
+    id: number;
+    name: string;
+    icon: string | null;
+    color: string | null;
+    description: string | null;
+    is_default: boolean;
+    is_editable: boolean;
+    savings_count?: number;
+}
+
+export interface Saving {
+    id: number;
+    name: string;
+    category_id: number | null;
+    category?: SavingCategory | null;
+    owner_id: number | null;
+    is_shared: boolean;
+    target_amount: number | null;
+    current_amount: number;
+    remaining_amount: number | null;
+    progress: number;
+    target_date: string | null;
+    days_remaining: number | null;
+    suggested_monthly_amount: number | null;
+    status: string | null;
+    is_completed: boolean;
+    completed_at: string | null;
+    created_at: string | null;
+    updated_at: string | null;
+}
+
+export interface SavingTransaction {
+    id: number;
+    saving_id: number;
+    type: 'deposit' | 'withdrawal' | 'transfer';
+    amount: number;
+    note: string | null;
+    actor_user_id: number | null;
+    created_at: string | null;
+}
+
+export type Frequency = 'daily' | 'weekly' | 'biweekly' | 'monthly';
+
+export interface RecurringSaving {
+    id: number;
+    saving_id: number;
+    name: string | null;
+    amount: number;
+    frequency: Frequency;
+    status: 'active' | 'paused' | 'ended';
+    start_date: string | null;
+    next_run_date: string | null;
+    last_run_date: string | null;
+    end_date: string | null;
+    total_deposits: number;
+    total_deposited_amount: number;
+    skip_count: number;
+    user_id: number | null;
+    created_at: string | null;
+}
+
+export interface SavingsSummary {
+    total_saved: number;
+    total_target: number;
+    counts: { active: number; completed: number; overdue: number };
+    by_category: { category_id: number | null; name: string | null; total_saved: number }[];
+    contributions: { me: number; partner: number };
+}
+
+export interface SavingsInsights {
+    months: { month: string; deposits: number; withdrawals: number; net: number; by_person: { me: number; partner: number } }[];
+    totals: { deposits: number; withdrawals: number; net: number; me: number; partner: number };
+    average_monthly_deposit: number;
+    best_month: string | null;
+}

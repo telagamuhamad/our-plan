@@ -1,8 +1,8 @@
-import { ImagePlus, Images, Plus, X } from 'lucide-react';
-import { motion } from 'motion/react';
+import { ImagePlus, Images, LayoutGrid, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { PageHeader } from '@/app/AppShell';
+import { Fab } from '@/components/Fab';
 import { Button, Card, EmptyState, Sheet, Skeleton, Textarea, toast } from '@/components/ui';
 import { ApiError } from '@/lib/api';
 import { haptic } from '@/lib/haptics';
@@ -29,7 +29,15 @@ export function MomentsPage() {
 
     return (
         <>
-            <PageHeader title="Momen" subtitle="Cerita kecil kalian hari ini" />
+            <PageHeader
+                title="Momen"
+                subtitle="Cerita kecil kalian hari ini"
+                action={
+                    <Link to="/gallery" className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-surface-2 px-4 text-sm font-semibold">
+                        <LayoutGrid aria-hidden className="size-4" /> Galeri
+                    </Link>
+                }
+            />
 
             {feed.isPending ? (
                 <div className="space-y-4" aria-busy="true" aria-label="Memuat momen">
@@ -60,18 +68,7 @@ export function MomentsPage() {
                 </div>
             )}
 
-            <motion.button
-                type="button"
-                aria-label="Bagikan momen"
-                whileTap={{ scale: 0.9 }}
-                onClick={() => {
-                    haptic(10);
-                    setComposing(true);
-                }}
-                className="fixed right-4 bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] z-20 inline-flex size-14 items-center justify-center rounded-full bg-primary-strong text-on-primary shadow-[0_8px_24px_rgb(28_25_23/0.25)] md:right-[max(1.5rem,calc(50%-280px-4rem))] md:bottom-8"
-            >
-                <Plus aria-hidden className="size-7" />
-            </motion.button>
+            <Fab label="Bagikan momen" onClick={() => setComposing(true)} />
 
             <ComposeSheet open={composing} onOpenChange={setComposing} />
         </>

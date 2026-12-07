@@ -87,4 +87,11 @@ return [
     'task' => [
         'goal_other_couple' => 'Goal tidak ditemukan.',
     ],
+
+    'meeting_story' => [
+        'written' => ':name menulis cerita ketemuan di :location. Tulis ceritamu juga!',
+        'not_started' => 'Cerita bisa ditulis setelah ketemuan dimulai.',
+        'write_first' => 'Tulis ceritamu dulu, baru tambahkan foto.',
+        'max_photos' => 'Maksimal :max foto per cerita.',
+    ],
 ];

@@ -18,6 +18,7 @@ class NotificationPush
         return match ($notification->typeEnum()) {
             NotificationType::Reaction, NotificationType::Comment, NotificationType::Mention => $notification->post_id ? "/moments/{$notification->post_id}" : '/moments',
             NotificationType::QuestionAnswered => '/?sheet=question',
+            NotificationType::MeetingStory => str_starts_with((string) $notification->link, '/plans/') ? $notification->link : '/plans',
             NotificationType::SavingMilestone25, NotificationType::SavingMilestone50, NotificationType::SavingMilestone75,
             NotificationType::SavingMilestone100, NotificationType::SavingOverdue => '/savings',
             default => '/',
@@ -39,6 +40,7 @@ class NotificationPush
             NotificationType::MoodCheckIn => "Mood {$actor} hari ini",
             NotificationType::QuestionAnswered => "💬 {$actor} sudah menjawab",
             NotificationType::PartnerFree => "📞 {$actor} lagi free",
+            NotificationType::MeetingStory => "📖 Cerita ketemuan dari {$actor}",
             NotificationType::Reaction, NotificationType::Comment, NotificationType::Mention => $actor,
             default => 'Tabungan',
         };
