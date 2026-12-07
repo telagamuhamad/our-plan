@@ -8,15 +8,17 @@ import { cn } from '@/lib/cn';
 import { formatDate } from '@/lib/format';
 import { GOAL_CATEGORIES, GOAL_STATUSES, dateRange } from '@/lib/plans';
 import type { Goal, MeetingDetail, Trip } from '@/lib/types';
+import { DatesTab } from '@/features/ldr/DatesTab';
 import { useGoals, useMeetings, useTasks, useTrips, type TaskFilter } from './api';
 import { GoalFormSheet, MeetingFormSheet, TaskFormSheet, TripFormSheet } from './forms';
 import { TaskList } from './TaskList';
 
-type Tab = 'meetings' | 'trips' | 'goals';
+type Tab = 'meetings' | 'trips' | 'dates' | 'goals';
 
 const TABS: { key: Tab; label: string }[] = [
     { key: 'meetings', label: 'Ketemuan' },
     { key: 'trips', label: 'Jalan-jalan' },
+    { key: 'dates', label: 'Jadwal' },
     { key: 'goals', label: 'Goals' },
 ];
 
@@ -30,7 +32,7 @@ export function PlansPage() {
         <>
             <PageHeader
                 title="Rencana"
-                subtitle="Ketemuan, perjalanan, dan target"
+                subtitle="Ketemuan, jadwal, dan target"
                 action={
                     <Link to="/gallery" className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-surface-2 px-4 text-sm font-semibold">
                         <LayoutGrid aria-hidden className="size-4" /> Galeri
@@ -38,7 +40,7 @@ export function PlansPage() {
                 }
             />
 
-            <div role="tablist" aria-label="Bagian rencana" className="mb-4 grid grid-cols-3 gap-1 rounded-full bg-surface-2 p-1">
+            <div role="tablist" aria-label="Bagian rencana" className="mb-4 grid grid-cols-4 gap-1 rounded-full bg-surface-2 p-1">
                 {TABS.map((item) => (
                     <button
                         key={item.key}
@@ -47,7 +49,7 @@ export function PlansPage() {
                         aria-selected={tab === item.key}
                         onClick={() => setParams({ tab: item.key }, { replace: true })}
                         className={cn(
-                            'min-h-10 rounded-full px-2 text-sm font-semibold transition-colors',
+                            'min-h-10 rounded-full px-1 text-sm font-semibold transition-colors',
                             tab === item.key ? 'bg-surface text-text shadow-[0_1px_4px_rgb(28_25_23/0.12)]' : 'text-muted',
                         )}
                     >
@@ -59,10 +61,11 @@ export function PlansPage() {
             <div role="tabpanel" aria-label={TABS.find((item) => item.key === tab)?.label} className="pb-16">
                 {tab === 'meetings' ? <MeetingsTab onCreate={() => setCreating('meetings')} /> : null}
                 {tab === 'trips' ? <TripsTab onCreate={() => setCreating('trips')} /> : null}
+                {tab === 'dates' ? <DatesTab creating={creating === 'dates'} onCreatingChange={(open) => setCreating(open ? 'dates' : null)} /> : null}
                 {tab === 'goals' ? <GoalsTab onCreateGoal={() => setCreating('goals')} onCreateTask={() => setCreating('task')} /> : null}
             </div>
 
-            <Fab label={tab === 'meetings' ? 'Tambah ketemuan' : tab === 'trips' ? 'Tambah perjalanan' : 'Tambah tugas'} onClick={() => setCreating(tab === 'goals' ? 'task' : tab)} />
+            <Fab label={tab === 'meetings' ? 'Tambah ketemuan' : tab === 'trips' ? 'Tambah perjalanan' : tab === 'dates' ? 'Tambah jadwal' : 'Tambah tugas'} onClick={() => setCreating(tab === 'goals' ? 'task' : tab)} />
 
             <MeetingFormSheet open={creating === 'meetings'} onOpenChange={(open) => !open && setCreating(null)} />
             <TripFormSheet open={creating === 'trips'} onOpenChange={(open) => !open && setCreating(null)} />

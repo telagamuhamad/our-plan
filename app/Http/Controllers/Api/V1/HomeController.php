@@ -13,6 +13,7 @@ use App\Models\DailyMoodCheckIn;
 use App\Models\Meeting;
 use App\Models\Notification;
 use App\Models\Saving;
+use App\Models\SpecialDate;
 use App\Models\TimelinePost;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -89,8 +90,12 @@ class HomeController extends Controller
             'unread_notifications' => Notification::where('user_id', $user->id)->where('is_read', false)->count(),
             'my_status' => ($mine = $user->activeStatus()) ? new StatusResource($mine) : null,
             'partner_status' => ($theirs = $partner?->activeStatus()) ? new StatusResource($theirs) : null,
-            // Diisi di Fase 5 (tanggal spesial).
-            'upcoming_special_date' => null,
+            // Tanggal spesial terdekat dalam 30 hari ke depan.
+            'upcoming_special_date' => SpecialDate::all()
+                ->map(fn (SpecialDate $date) => SpecialDateController::present($date, $user))
+                ->filter(fn (array $date) => $date['days_until'] !== null && $date['days_until'] <= 30)
+                ->sortBy('days_until')
+                ->first(),
         ]]);
     }
 

@@ -148,6 +148,7 @@ export interface HomeData {
     unread_notifications: number;
     my_status: UserStatus | null;
     partner_status: UserStatus | null;
+    upcoming_special_date?: SpecialDate | null;
 }
 
 /** Halaman cursor pagination Laravel. */
@@ -379,4 +380,53 @@ export interface SavingsInsights {
     totals: { deposits: number; withdrawals: number; net: number; me: number; partner: number };
     average_monthly_deposit: number;
     best_month: string | null;
+}
+
+export type SpecialDateKind = 'anniversary' | 'birthday' | 'other';
+
+export interface SpecialDate {
+    id: number;
+    title: string;
+    kind: SpecialDateKind;
+    date: string;
+    repeats_yearly: boolean;
+    next_date: string | null;
+    days_until: number | null;
+    years: number | null;
+}
+
+export type LetterUnlock = 'date' | 'mood' | 'manual';
+
+export interface Letter {
+    id: number;
+    title: string;
+    /** null sampai surat dibuka penerima (dijaga API). */
+    content: string | null;
+    unlock_type: LetterUnlock;
+    unlock_at: string | null;
+    is_mine: boolean;
+    sender: { id: number | null; name: string | null };
+    opened_at: string | null;
+    can_open: boolean;
+    created_at: string | null;
+}
+
+export type DatePlanKind = 'call' | 'online_date' | 'offline';
+
+export interface DatePlan {
+    id: number;
+    title: string;
+    kind: DatePlanKind;
+    starts_at: string;
+    duration_minutes: number | null;
+    note: string | null;
+    meeting_id: number | null;
+    created_by: number | null;
+}
+
+export interface DateIdea {
+    id: number;
+    title: string;
+    category: string | null;
+    is_custom: boolean;
 }

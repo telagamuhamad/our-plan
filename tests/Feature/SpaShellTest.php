@@ -18,8 +18,10 @@ it('serves the shell without a session (the client decides what to show)', funct
     $this->get('/app/reset-password?token=abc&email=a%40example.test')->assertOk();
 });
 
-it('keeps the legacy Blade pages working next to the PWA', function () {
-    $this->get('/login')->assertOk()->assertDontSee('<div id="app"></div>', false);
+it('redirects old web addresses to the PWA', function () {
+    $this->get('/')->assertRedirect('/app');
+    $this->get('/login')->assertRedirect('/app/login');
+    $this->get('/meetings/index')->assertRedirect('/app');
 });
 
 it('points password reset links at the PWA', function () {

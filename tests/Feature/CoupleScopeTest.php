@@ -17,11 +17,11 @@ it('fills couple_id from the logged in user when creating via the api', function
     $couple = Couple::factory()->create();
     Sanctum::actingAs($couple->userTwo);
 
-    $this->postJson('/api/meetings/store', [
+    $this->postJson('/api/v1/meetings', [
         'location' => 'Yogyakarta',
         'start_date' => today()->addDays(4)->toDateString(),
         'end_date' => today()->addDays(6)->toDateString(),
-    ])->assertOk();
+    ])->assertCreated();
 
     expect(Meeting::where('location', 'Yogyakarta')->value('couple_id'))->toBe($couple->id);
 });
@@ -68,20 +68,10 @@ it('never stores data into another couple via a client supplied couple_id', func
         'end_date' => today()->addDays(6)->toDateString(),
     ];
 
-    // couple_id couple lain ditolak oleh middleware belongs.to.couple.
-    $this->postJson('/api/meetings/store', $payload + ['couple_id' => $other->id])->assertForbidden();
-
-    // couple_id milik sendiri boleh, dan data tetap masuk ke couple sendiri.
-    $this->postJson('/api/meetings/store', $payload + ['couple_id' => $mine->id])->assertOk();
+    // couple_id dari klien diabaikan: data selalu masuk ke couple user yang login.
+    $this->postJson('/api/v1/meetings', $payload + ['couple_id' => $other->id])->assertCreated();
 
     auth()->forgetGuards();
 
     expect(Meeting::where('location', 'Malang')->pluck('couple_id')->all())->toBe([$mine->id]);
-});
-
-it('protects the legacy web routes too', function () {
-    $foreign = Meeting::factory()->create();
-    $me = Couple::factory()->create()->userOne;
-
-    $this->actingAs($me)->get("/meetings/show/{$foreign->id}")->assertNotFound();
 });

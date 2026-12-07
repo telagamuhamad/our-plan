@@ -136,7 +136,7 @@ class SavingService
             'type' => "saving_milestone_{$milestone}",
             'actor_id' => $actor->id,
             'message' => $message,
-            'link' => route('savings.show', $saving->id),
+            'link' => '/savings/'.$saving->id,
             'is_read' => false,
         ]);
     }
@@ -191,7 +191,7 @@ class SavingService
             // Check if we already notified about this overdue saving
             $existingNotification = Notification::where('type', 'saving_overdue')
                 ->where('user_id', $user->id)
-                ->where('link', route('savings.show', $saving->id))
+                ->where('link', '/savings/'.$saving->id)
                 ->where('created_at', '>=', now()->subDay())
                 ->first();
 
@@ -220,7 +220,7 @@ class SavingService
             'type' => 'saving_overdue',
             'actor_id' => $recipient->id,
             'message' => $message,
-            'link' => route('savings.show', $saving->id),
+            'link' => '/savings/'.$saving->id,
             'is_read' => false,
         ]);
     }

@@ -9,6 +9,7 @@ import type { HomeData } from '@/lib/types';
 import { useNow } from '@/lib/useNow';
 import { useHome } from './api';
 import { DualClock } from './DualClock';
+import { SpecialDateCard } from '@/features/ldr/SpecialDateCard';
 import { LatestMoments, MeetingCard, SavingsCard } from './HomeCards';
 import { MissingYouButton } from './MissingYouButton';
 import { MoodCard } from './MoodCard';
@@ -56,6 +57,7 @@ function HomeContent({ data }: { data: HomeData }) {
                 {partner ? <DualClock me={data.me} partner={partner} myStatus={data.my_status} partnerStatus={data.partner_status} /> : null}
                 <PushPrompt />
                 <MeetingCard meeting={data.next_meeting} />
+                {data.upcoming_special_date ? <SpecialDateCard date={data.upcoming_special_date} /> : null}
                 {partner ? <MoodCard me={data.me} partner={partner} /> : null}
                 <QuestionCard question={data.question_today} partnerName={partner?.user.name ?? 'Pasanganmu'} />
                 <LatestMoments moments={data.latest_moments} />

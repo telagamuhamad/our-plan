@@ -14,7 +14,7 @@ function categoryScopeMigration(): object
     return require database_path('migrations/2026_12_07_000500_scope_saving_categories_and_fix_question_unique.php');
 }
 
-it('hides other couples custom categories in the legacy API', function () {
+it('hides other couples custom categories in the API', function () {
     [$other, $otherUser] = pairedCouple();
     $this->actingAs($otherUser);
     $foreign = SavingCategory::factory()->create(['name' => 'Punya orang']);
@@ -24,13 +24,13 @@ it('hides other couples custom categories in the legacy API', function () {
     [, $me] = pairedCouple();
     $this->actingAs($me);
 
-    $names = collect($this->getJson('/api/saving-categories')->assertOk()->json('categories'))->pluck('name');
+    $names = collect($this->getJson('/api/v1/saving-categories')->assertOk()->json('data'))->pluck('name');
     expect($names)->toContain('Bawaan')->not->toContain('Punya orang')
         ->and($foreign->fresh()->couple_id)->toBe($other->id)
         ->and($default->couple_id)->toBeNull();
 
-    $this->putJson("/api/saving-categories/{$foreign->id}", ['name' => 'Diretas'])->assertNotFound();
-    $this->deleteJson("/api/saving-categories/{$foreign->id}")->assertNotFound();
+    $this->patchJson("/api/v1/saving-categories/{$foreign->id}", ['name' => 'Diretas'])->assertNotFound();
+    $this->deleteJson("/api/v1/saving-categories/{$foreign->id}")->assertNotFound();
 
     auth()->forgetGuards();
     expect(SavingCategory::find($foreign->id)->name)->toBe('Punya orang');

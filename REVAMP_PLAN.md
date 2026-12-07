@@ -15,7 +15,8 @@ _Terakhir diperbarui: 6 Desember 2026_
 | Fase 2: Kerangka PWA | ✅ Selesai | React 19 + TS + Vite 8 + Tailwind 4 di `/app`, design token terang/gelap (kontras diuji), 9 komponen dasar, bottom nav + side rail, auth/pairing/onboarding, manifest + ikon + service worker. 243 test backend + 63 test frontend hijau. Dicek di browser: daftar → pairing dua akun → onboarding → beranda |
 | Fase 3: Fitur harian | ✅ Dibangun (uji pakai 1 minggu menunggu deploy HTTPS) | Beranda lengkap, status kesibukan, Momen (feed, foto/teks, reaksi, komentar), Kangen + Web Push (queue, jam tenang, status Tidur), halaman notifikasi. 274 test backend (9 test foto gagal hanya di PHP lokal tanpa WebP; hijau di CI) + 75 test frontend. Dicek di browser ukuran HP |
 | Fase 4: Fitur perencanaan | ✅ Dibangun | Rencana (ketemuan + checklist, perjalanan + foto + jurnal, Cerita Ketemuan pengganti rating), goals & tugas, Tabungan (transaksi, transfer, kategori, setoran rutin, grafik aku/dia, ekspor CSV), Galeri bersama. 284 test backend (10 test foto gagal hanya di PHP lokal tanpa WebP; hijau di CI) + 83 test frontend. Dicek di browser ukuran HP. Perlu `php artisan migrate` |
-| Fase 5–6 | ⬜ Belum mulai | |
+| Fase 5: Fitur LDR + pembersihan | ✅ Dibangun | Tanggal spesial (+ kartu beranda, pengingat H-7/H-1/hari-H), surat "Buka Saat…" (isi dijaga API), jadwal call/date dua zona waktu + pengacak ide date, rekam voice note. Blade, controller web, `/api` lama, Bootstrap, dan dokumen lama dihapus; `route:cache` berhasil. 228 test backend (8 test foto gagal hanya di PHP lokal tanpa WebP) + 86 test frontend. Perlu `php artisan migrate` |
+| Fase 6 | ⬜ Belum mulai | |
 
 ---
 
@@ -616,11 +617,15 @@ Catatan dan sisa pekerjaan:
 **Selesai bila:** semua fitur versi lama tersedia di PWA (feature parity).
 
 ### Fase 5: Fitur baru LDR dan pembersihan
-- [ ] Tanggal spesial + hari bersama + pengingat
-- [ ] Surat "Buka Saat…"
-- [ ] Jadwal call / date night + pengacak ide date
-- [ ] Voice note
-- [ ] **Hapus** Blade views, controller web, `/api` lama, Bootstrap. Update `README.md`, lalu hapus `API_DOCUMENTATION.md` (diganti Scramble) serta dokumen rencana lama (`MOBILE_APP_REVAMP_PROMPT.md`, `ionic_capacitor_laravel_detailed.md`, `full_laravel_blade_detailed.md`)
+- [x] Tanggal spesial + hari bersama + pengingat: `apiResource /v1/special-dates` (berulang tiap tahun, "ke-N"), kartu beranda ≤ 30 hari (`upcoming_special_date`), push H-7/H-1/hari-H pukul 08:00 lokal (`app:send-ldr-reminders --special-dates`, tiap jam). Halaman `/us/dates`
+- [x] Surat "Buka Saat…": `apiResource /v1/letters` + `POST letters/{id}/open`; jenis `date|mood|manual` (mood = penerima hari ini mengisi sedih/marah/capek/cemas). Isi tidak pernah dikirim ke penerima sebelum dibuka; surat yang sudah dibuka tidak bisa diubah. Push saat surat baru, saat bisa dibuka, dan saat dibuka. Halaman `/letters`
+- [x] Jadwal call / date night + pengacak ide date: `apiResource /v1/date-plans` (UTC, PWA menampilkan waktumu + waktu dia), push 15 menit sebelumnya (`app:send-ldr-reminders`, tiap 5 menit). `date-ideas` (12 ide bawaan dari migrasi + ide sendiri) dan `GET date-ideas/random`. Tab "Jadwal" di Rencana
+- [x] Voice note: rekam di form Momen (MediaRecorder, `audio/mp4` di iOS / `audio/webm`, maks. 2 menit)
+- Migrasi `2026_12_10_000000_create_ldr_features_tables` → jalankan `php artisan migrate`
+- [x] **Hapus** Blade views, controller web, `/api` lama, Bootstrap. Update `README.md`, lalu hapus `API_DOCUMENTATION.md` (diganti Scramble) serta dokumen rencana lama (`MOBILE_APP_REVAMP_PROMPT.md`, `ionic_capacitor_laravel_detailed.md`, `full_laravel_blade_detailed.md`)
+  - Dihapus: semua controller web & `/api` lama, `routes/api.php`, 60+ Blade view, Mail/Service/Request/Repository yang hanya dipakai kode lama, middleware `belongs.to.couple` / `couple.legacy-resources` / `pairing.throttle`, test endpoint lama (perilakunya sudah diuji di `tests/Feature/V1`). Bootstrap hilang bersama layout Blade (dulu lewat CDN).
+  - Dipertahankan: `MediaController` (URL media bertanda tangan) dan email pengingat ketemuan. Alamat lama (`/`, `/login`, `/dashboard`, `/meetings/...`) dialihkan ke `/app`.
+  - Tabel lama (`meeting_feedbacks`, dsb.) belum di-drop: tunggu data produksi aman di tabel baru setelah deploy Fase 6.
 
 **Selesai bila:** `php artisan route:cache` berhasil dan repo hanya berisi API v1 + PWA.
 

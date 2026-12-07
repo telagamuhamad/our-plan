@@ -94,4 +94,25 @@ return [
         'write_first' => 'Tulis ceritamu dulu, baru tambahkan foto.',
         'max_photos' => 'Maksimal :max foto per cerita.',
     ],
+    'letter' => [
+        'no_partner' => 'Hubungkan akun dengan pasanganmu dulu.',
+        'received' => ':name menulis surat untukmu. Bisa dibuka :when.',
+        'when_date' => 'pada tanggalnya',
+        'when_mood' => 'saat kamu lagi sedih atau capek',
+        'when_manual' => 'kapan saja',
+        'locked_date' => 'Surat ini belum waktunya dibuka.',
+        'locked_mood' => 'Surat ini untuk saat kamu lagi sedih atau capek. Isi mood hari ini dulu.',
+        'locked_manual' => 'Surat ini belum bisa dibuka.',
+        'already_opened' => 'Surat yang sudah dibuka tidak bisa diubah.',
+        'opened' => ':name membuka suratmu ":title".',
+        'unlocked' => 'Surat ":title" dari :name sudah bisa dibuka.',
+    ],
+    'date_plan' => [
+        'created' => ':name menjadwalkan ":title".',
+        'reminder' => '":title" mulai 15 menit lagi.',
+    ],
+    'special_date' => [
+        'today' => 'Hari ini :title!',
+        'soon' => ':title :days hari lagi.',
+    ],
 ];

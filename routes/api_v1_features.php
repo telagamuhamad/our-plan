@@ -1,9 +1,12 @@
 <?php
 
+use App\Http\Controllers\Api\V1\DateIdeaController;
+use App\Http\Controllers\Api\V1\DatePlanController;
 use App\Http\Controllers\Api\V1\GalleryController;
 use App\Http\Controllers\Api\V1\GoalController;
 use App\Http\Controllers\Api\V1\HomeController;
 use App\Http\Controllers\Api\V1\JournalController;
+use App\Http\Controllers\Api\V1\LetterController;
 use App\Http\Controllers\Api\V1\MeetingController;
 use App\Http\Controllers\Api\V1\MeetingStoryController;
 use App\Http\Controllers\Api\V1\MissingYouController;
@@ -18,6 +21,7 @@ use App\Http\Controllers\Api\V1\SavingCategoryController;
 use App\Http\Controllers\Api\V1\SavingController;
 use App\Http\Controllers\Api\V1\SavingInsightController;
 use App\Http\Controllers\Api\V1\SavingTransactionController;
+use App\Http\Controllers\Api\V1\SpecialDateController;
 use App\Http\Controllers\Api\V1\StatusController;
 use App\Http\Controllers\Api\V1\TaskController;
 use App\Http\Controllers\Api\V1\TripController;
@@ -70,6 +74,16 @@ Route::apiResource('journals', JournalController::class);
 
 // Momen
 Route::get('gallery', GalleryController::class)->name('gallery');
+
+// Fitur LDR (Fase 5): tanggal spesial, surat "Buka Saat…", jadwal call/date, ide date
+Route::apiResource('special-dates', SpecialDateController::class)->except('show');
+Route::post('letters/{letter}/open', [LetterController::class, 'open'])->name('letters.open');
+Route::apiResource('letters', LetterController::class);
+Route::apiResource('date-plans', DatePlanController::class)->except('show');
+Route::get('date-ideas/random', [DateIdeaController::class, 'random'])->name('date-ideas.random');
+Route::get('date-ideas', [DateIdeaController::class, 'index'])->name('date-ideas.index');
+Route::post('date-ideas', [DateIdeaController::class, 'store'])->name('date-ideas.store');
+Route::delete('date-ideas/{id}', [DateIdeaController::class, 'destroy'])->whereNumber('id')->name('date-ideas.destroy');
 Route::apiResource('moments', MomentController::class);
 Route::put('moments/{moment}/reaction', [MomentReactionController::class, 'update'])->name('moments.reaction.update');
 Route::delete('moments/{moment}/reaction', [MomentReactionController::class, 'destroy'])->name('moments.reaction.destroy');

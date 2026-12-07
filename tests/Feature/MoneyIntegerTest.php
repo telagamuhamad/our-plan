@@ -23,7 +23,7 @@ it('returns money as integers in the api', function () {
     ]);
     Sanctum::actingAs($couple->userOne);
 
-    $json = $this->getJson("/api/savings/show/{$saving->id}")->assertOk()->json('saving');
+    $json = $this->getJson("/api/v1/savings/{$saving->id}")->assertOk()->json('data');
 
     expect($json['target_amount'])->toBe(5000000)
         ->and($json['current_amount'])->toBe(1250000);
@@ -34,7 +34,7 @@ it('rejects fractional rupiah amounts', function () {
     $saving = Saving::factory()->create(['user_id' => $couple->user_one_id]);
     Sanctum::actingAs($couple->userOne);
 
-    $this->postJson("/api/savings/{$saving->id}/transactions", ['type' => 'deposit', 'amount' => 1000.5])
+    $this->postJson("/api/v1/savings/{$saving->id}/transactions", ['type' => 'deposit', 'amount' => 1000.5])
         ->assertUnprocessable()
         ->assertJsonValidationErrors('amount');
 });

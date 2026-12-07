@@ -3,6 +3,7 @@
 use App\Console\Commands\GenerateDailyQuestion;
 use App\Console\Commands\ProcessRecurringSavings;
 use App\Console\Commands\RemindDailyQuestion;
+use App\Console\Commands\SendLdrReminders;
 use App\Console\Commands\SendMeetingReminders;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
@@ -21,3 +22,5 @@ Schedule::command(ProcessRecurringSavings::class)->dailyAt('00:30')->timezone('A
 
 // Tiap jam: hanya user yang jam lokalnya 07:00 yang diproses (dua timezone berbeda).
 Schedule::command(RemindDailyQuestion::class)->hourly()->withoutOverlapping();
+Schedule::command(SendLdrReminders::class)->everyFiveMinutes()->withoutOverlapping();
+Schedule::command(SendLdrReminders::class, ['--special-dates'])->hourly()->withoutOverlapping();

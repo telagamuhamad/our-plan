@@ -1,8 +1,9 @@
-import { ImagePlus, Images, LayoutGrid, X } from 'lucide-react';
+import { ImagePlus, Images, LayoutGrid, Mail, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { PageHeader } from '@/app/AppShell';
 import { Fab } from '@/components/Fab';
+import { VoiceRecorder, type VoiceClip } from '@/components/VoiceRecorder';
 import { Button, Card, EmptyState, Sheet, Skeleton, Textarea, toast } from '@/components/ui';
 import { ApiError } from '@/lib/api';
 import { haptic } from '@/lib/haptics';
@@ -33,9 +34,14 @@ export function MomentsPage() {
                 title="Momen"
                 subtitle="Cerita kecil kalian hari ini"
                 action={
-                    <Link to="/gallery" className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-surface-2 px-4 text-sm font-semibold">
+                    <div className="flex shrink-0 gap-2">
+                        <Link to="/letters" className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-surface-2 px-4 text-sm font-semibold">
+                            <Mail aria-hidden className="size-4" /> Surat
+                        </Link>
+                        <Link to="/gallery" className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-surface-2 px-4 text-sm font-semibold">
                         <LayoutGrid aria-hidden className="size-4" /> Galeri
                     </Link>
+                    </div>
                 }
             />
 
@@ -106,6 +112,7 @@ function ComposeSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (op
     const create = useCreateMoment();
     const [content, setContent] = useState('');
     const [photo, setPhoto] = useState<File | null>(null);
+    const [voice, setVoice] = useState<VoiceClip | null>(null);
     const [preview, setPreview] = useState<string | null>(null);
     const [preparing, setPreparing] = useState(false);
     const fileInput = useRef<HTMLInputElement>(null);
@@ -124,9 +131,10 @@ function ComposeSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (op
     const reset = () => {
         setContent('');
         setPhoto(null);
+        setVoice(null);
     };
 
-    const canPost = (content.trim().length > 0 || photo !== null) && content.length <= MAX_CHARS;
+    const canPost = (content.trim().length > 0 || photo !== null || voice !== null) && content.length <= MAX_CHARS;
     const busy = preparing || create.isPending;
 
     const submit = async () => {
@@ -141,7 +149,7 @@ function ComposeSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (op
         }
 
         create.mutate(
-            { content, photo: upload },
+            { content, photo: upload, voice },
             {
                 onSuccess: () => {
                     toast.success('Momen terkirim 💌');
@@ -192,11 +200,12 @@ function ComposeSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (op
                             <X aria-hidden className="size-5" />
                         </button>
                     </div>
-                ) : (
+                ) : voice ? null : (
                     <Button type="button" variant="secondary" block icon={<ImagePlus aria-hidden className="size-5" />} onClick={() => fileInput.current?.click()}>
                         Tambah foto
                     </Button>
                 )}
+                {photo ? null : <VoiceRecorder clip={voice} onChange={setVoice} />}
 
                 <input
                     ref={fileInput}

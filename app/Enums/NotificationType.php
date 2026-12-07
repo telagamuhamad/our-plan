@@ -25,6 +25,12 @@ enum NotificationType: string
     case QuestionAnswered = 'question_answered';
     case PartnerFree = 'partner_free';
     case MeetingStory = 'meeting_story';
+    case Letter = 'letter';
+    case LetterUnlocked = 'letter_unlocked';
+    case LetterOpened = 'letter_opened';
+    case DatePlan = 'date_plan';
+    case DatePlanReminder = 'date_plan_reminder';
+    case SpecialDate = 'special_date';
 
     /**
      * @return list<string>

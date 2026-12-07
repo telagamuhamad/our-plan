@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Bell, CalendarHeart, ChevronRight, Clock, Download, LogOut, Monitor, Moon, Sun, type LucideIcon } from 'lucide-react';
+import { Bell, CalendarHeart, PartyPopper, ChevronRight, Clock, Download, LogOut, Mail, Monitor, Moon, Sun, type LucideIcon } from 'lucide-react';
+import { useNavigate } from 'react-router';
 import { useState, type ReactNode } from 'react';
 import { PageHeader } from '@/app/AppShell';
 import { InstallGuide } from '@/components/InstallGuide';
@@ -27,6 +28,7 @@ export function UsPage() {
     const { user, couple } = useSession();
     const logout = useLogout();
     const theme = useTheme();
+    const navigate = useNavigate();
     const [sheet, setSheet] = useState<OpenSheet>(null);
 
     if (!user || !couple) {
@@ -55,6 +57,8 @@ export function UsPage() {
                     value={couple.together_since ? `${formatDate(couple.together_since)} · ${couple.days_together} hari` : 'Belum diisi'}
                     onClick={() => setSheet('together')}
                 />
+                <Row icon={PartyPopper} title="Tanggal spesial" value="Anniversary, ulang tahun, pengingat" onClick={() => void navigate("/us/dates")} />
+                <Row icon={Mail} title="Surat" value="Tulis sekarang, dibuka nanti" onClick={() => void navigate("/letters")} />
                 <Row icon={Clock} title="Zona waktumu" value={timezoneLabel(user.timezone)} onClick={() => setSheet('timezone')} />
                 <Row icon={Bell} title="Notifikasi" value={user.quiet_hours ? `Jam tenang ${user.quiet_hours.start}–${user.quiet_hours.end}` : 'Kangen, reaksi, komentar'} onClick={() => setSheet('notifications')} />
                 <Row icon={Download} title="Pasang aplikasi" value="Buka dari layar utama HP" onClick={() => setSheet('install')} />

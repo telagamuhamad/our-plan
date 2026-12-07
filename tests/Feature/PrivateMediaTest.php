@@ -3,13 +3,11 @@
 use App\Models\Couple;
 use App\Models\TimelinePost;
 use App\Models\TravelPhoto;
-use App\Models\User;
 use App\Support\Media\LegacyMediaMigrator;
 use App\Support\Media\MediaStorage;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use Laravel\Sanctum\Sanctum;
 
 /*
 | Media privat (Fase 1c): file di disk "media", dilayani lewat signed URL,
@@ -68,37 +66,6 @@ it('rejects expired urls', function () {
     $this->travel(3)->days();
 
     $this->get($url)->assertForbidden();
-});
-
-it('stores legacy timeline uploads on the private disk', function () {
-    $couple = Couple::factory()->create();
-    Sanctum::actingAs($couple->userOne);
-
-    $this->postJson('/api/timeline/store', [
-        'post_type' => 'photo',
-        'content' => 'Pantai',
-        'attachment' => UploadedFile::fake()->image('pantai.jpg', 800, 600),
-    ])->assertCreated();
-
-    $post = TimelinePost::withoutGlobalScopes()->latest('id')->first();
-
-    Storage::disk('media')->assertExists([$post->attachment_path, $post->thumb_path]);
-    expect(Storage::disk('public')->allFiles())->toBe([])
-        ->and($post->attachment_url)->toContain('/media/')->toContain('signature=');
-});
-
-it('stores avatars privately for the legacy api', function () {
-    $user = User::factory()->create();
-    Sanctum::actingAs($user);
-
-    $this->postJson('/api/profile/avatar', ['avatar' => UploadedFile::fake()->image('me.png', 600, 600)])
-        ->assertOk();
-
-    $user->refresh();
-    expect($user->getRawOriginal('avatar_url'))->toBeNull()
-        ->and($user->avatar_path)->not->toBeNull()
-        ->and($user->avatar_url)->toContain('signature=');
-    Storage::disk('media')->assertExists($user->avatar_path);
 });
 
 it('moves legacy public files to the private disk and back', function () {

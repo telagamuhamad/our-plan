@@ -60,11 +60,14 @@ export function useCreateMoment() {
     const queryClient = useQueryClient();
 
     return useMutation({
-        mutationFn: ({ content, photo }: { content: string; photo: File | null }) => {
+        mutationFn: ({ content, photo, voice }: { content: string; photo: File | null; voice?: { file: File; durationMs: number } | null }) => {
             const form = new FormData();
-            form.append('type', photo ? 'photo' : 'text');
+            form.append('type', voice ? 'voice' : photo ? 'photo' : 'text');
             if (content.trim()) form.append('content', content.trim());
-            if (photo) form.append('attachment', photo);
+            if (voice) {
+                form.append('attachment', voice.file);
+                form.append('duration_ms', String(Math.max(1, Math.round(voice.durationMs))));
+            } else if (photo) form.append('attachment', photo);
 
             return apiData<Moment>('/moments', { method: 'POST', body: form });
         },

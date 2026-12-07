@@ -14,7 +14,7 @@ it('generates the openapi document for the api routes', function () {
     $response = $this->getJson('/docs/api.json')->assertOk();
 
     expect($response->json('info.title'))->not->toBeEmpty()
-        ->and($response->json('paths'))->toHaveKeys(['/login', '/tasks', '/savings/upcoming-deadlines'])
+        ->and($response->json('paths'))->toHaveKeys(['/v1/auth/login', '/v1/tasks', '/v1/letters'])
         ->and($response->json('components.securitySchemes'))->not->toBeEmpty();
 });
 
