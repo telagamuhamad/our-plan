@@ -28,6 +28,12 @@ class MeController extends Controller
             'email' => ['sometimes', 'required', 'string', 'email', 'max:255',
                 Rule::unique('users', 'email')->ignore($user->id)],
             'timezone' => ['sometimes', 'required', 'timezone:all'],
+            // Jam tenang (jam lokal): isi keduanya, atau null keduanya untuk mematikan.
+            'quiet_hours_start' => ['nullable', 'date_format:H:i', 'required_with:quiet_hours_end'],
+            'quiet_hours_end' => ['nullable', 'date_format:H:i', 'required_with:quiet_hours_start'],
+        ], [
+            'quiet_hours_start.required_with' => __('api.quiet_hours.both_required'),
+            'quiet_hours_end.required_with' => __('api.quiet_hours.both_required'),
         ]);
 
         $user->update($data);

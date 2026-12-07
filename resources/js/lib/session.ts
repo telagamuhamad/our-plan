@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError, apiData } from './api';
+import { disablePush, usePush } from './push';
 import { stageOf } from './stage';
 import type { Couple, User } from './types';
 
@@ -81,7 +82,12 @@ export function useLogout() {
     const queryClient = useQueryClient();
 
     return useMutation({
-        mutationFn: () => apiData<void>('/auth/logout', { method: 'POST' }).catch(() => undefined),
+        mutationFn: async () => {
+            // HP bisa dipakai bergantian: push untuk akun ini berhenti dulu (selagi masih login).
+            await disablePush().catch(() => undefined);
+            usePush.setState({ state: null });
+            await apiData<void>('/auth/logout', { method: 'POST' }).catch(() => undefined);
+        },
         onSettled: async () => {
             loggedOutOnPurpose = true;
             // Set me = null dulu (guard langsung mengarahkan ke login), baru buang data lain.

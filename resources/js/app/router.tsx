@@ -98,7 +98,9 @@ export const routes: RouteObject[] = [
                         element: <AppShell />,
                         children: [
                             { index: true, element: <HomePage /> },
-                            { path: 'moments', lazy: async () => ({ Component: (await import('@/features/placeholders')).MomentsPage }) },
+                            { path: 'moments', lazy: async () => ({ Component: (await import('@/features/moments/MomentsPage')).MomentsPage }) },
+                            { path: 'moments/:id', lazy: async () => ({ Component: (await import('@/features/moments/MomentDetailPage')).MomentDetailPage }) },
+                            { path: 'notifications', lazy: async () => ({ Component: (await import('@/features/notifications/NotificationsPage')).NotificationsPage }) },
                             { path: 'plans', lazy: async () => ({ Component: (await import('@/features/placeholders')).PlansPage }) },
                             { path: 'savings', lazy: async () => ({ Component: (await import('@/features/placeholders')).SavingsPage }) },
                             { path: 'us', lazy: async () => ({ Component: (await import('@/features/us/UsPage')).UsPage }) },

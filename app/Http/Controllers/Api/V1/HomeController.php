@@ -7,6 +7,7 @@ use App\Http\Resources\V1\MeetingResource;
 use App\Http\Resources\V1\MomentResource;
 use App\Http\Resources\V1\MoodResource;
 use App\Http\Resources\V1\QuestionResource;
+use App\Http\Resources\V1\StatusResource;
 use App\Http\Resources\V1\UserResource;
 use App\Models\DailyMoodCheckIn;
 use App\Models\Meeting;
@@ -86,8 +87,9 @@ class HomeController extends Controller
                     ])->values(),
             ],
             'unread_notifications' => Notification::where('user_id', $user->id)->where('is_read', false)->count(),
-            // Diisi di fase berikutnya (status kesibukan, tanggal spesial).
-            'partner_status' => null,
+            'my_status' => ($mine = $user->activeStatus()) ? new StatusResource($mine) : null,
+            'partner_status' => ($theirs = $partner?->activeStatus()) ? new StatusResource($theirs) : null,
+            // Diisi di Fase 5 (tanggal spesial).
             'upcoming_special_date' => null,
         ]]);
     }

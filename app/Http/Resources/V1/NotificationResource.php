@@ -3,6 +3,7 @@
 namespace App\Http\Resources\V1;
 
 use App\Models\Notification;
+use App\Support\Push\NotificationPush;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -18,6 +19,8 @@ class NotificationResource extends JsonResource
             'type' => $this->type,
             'message' => $this->message,
             'moment_id' => $this->post_id,
+            // Rute PWA yang dibuka saat notifikasi diketuk.
+            'path' => NotificationPush::path($this->resource),
             'actor' => new UserResource($this->whenLoaded('actor')),
             'is_read' => (bool) $this->is_read,
             'read_at' => $this->read_at?->toIso8601String(),

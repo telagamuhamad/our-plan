@@ -1,26 +1,9 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import type { Couple, User } from '@/lib/types';
+import type { Couple } from '@/lib/types';
+import { couple, home, me } from '@/test/fixtures';
 import { mockApi, renderApp } from '@/test/utils';
-
-const me: User = { id: 1, name: 'Ayu', username: 'ayu', email: 'ayu@example.test', avatar_url: null, timezone: 'Asia/Jakarta', created_at: null };
-const partner: User = { id: 2, name: 'Bima', username: 'bima', avatar_url: null, timezone: 'Asia/Tokyo', created_at: null };
-
-function couple(overrides: Partial<Couple> = {}): Couple {
-    return {
-        id: 9,
-        status: 'active',
-        name: null,
-        together_since: '2024-02-14',
-        days_together: 1027,
-        confirmed_by_me: true,
-        confirmed_by_partner: true,
-        partner,
-        created_at: null,
-        ...overrides,
-    };
-}
 
 describe('sign in', () => {
     it('redirects guests to login, shows server errors, then returns to the page they wanted', async () => {
@@ -109,6 +92,7 @@ describe('pairing', () => {
         mockApi({
             'GET /me': { body: { data: me } },
             'GET /couple': () => ({ body: { data: current } }),
+            'GET /home': { body: { data: home() } },
             'POST /couple/confirm': () => {
                 current = { ...current, status: 'active', confirmed_by_me: true };
                 return { body: { data: current } };
@@ -137,7 +121,7 @@ describe('pairing', () => {
 
 describe('app shell', () => {
     it('shows days together and the five tabs', async () => {
-        mockApi({ 'GET /me': { body: { data: me } }, 'GET /couple': { body: { data: couple() } } });
+        mockApi({ 'GET /me': { body: { data: me } }, 'GET /couple': { body: { data: couple() } }, 'GET /home': { body: { data: home() } } });
         renderApp('/');
 
         expect(await screen.findByText('1.027')).toBeInTheDocument();

@@ -29,6 +29,8 @@ class User extends Authenticatable
         'avatar_url',
         'avatar_path',
         'timezone',
+        'quiet_hours_start',
+        'quiet_hours_end',
     ];
 
     /**
@@ -48,6 +50,39 @@ class User extends Authenticatable
     public function localToday(): CarbonImmutable
     {
         return CarbonImmutable::now($this->timezone ?: 'Asia/Jakarta')->startOfDay();
+    }
+
+    /**
+     * Bila `$at` jatuh di jam tenang user, kapan jam tenang itu selesai (UTC).
+     * Jam tenang memakai jam lokal user dan boleh melewati tengah malam (22:00–07:00).
+     */
+    public function quietHoursEndAfter(CarbonImmutable $at): ?CarbonImmutable
+    {
+        if (! $this->quiet_hours_start || ! $this->quiet_hours_end) {
+            return null;
+        }
+
+        $local = $at->setTimezone($this->timezone ?: 'Asia/Jakarta');
+        [$startH, $startM] = array_map('intval', explode(':', $this->quiet_hours_start));
+        [$endH, $endM] = array_map('intval', explode(':', $this->quiet_hours_end));
+        $start = $local->setTime($startH, $startM);
+        $end = $local->setTime($endH, $endM);
+
+        if ($start->equalTo($end)) {
+            return null;
+        }
+
+        if ($start->lessThan($end)) {
+            // Contoh 13:00–15:00, dalam satu hari.
+            return $local->greaterThanOrEqualTo($start) && $local->lessThan($end) ? $end->utc() : null;
+        }
+
+        // Melewati tengah malam, contoh 22:00–07:00.
+        if ($local->greaterThanOrEqualTo($start)) {
+            return $end->addDay()->utc();
+        }
+
+        return $local->lessThan($end) ? $end->utc() : null;
     }
 
     /**
@@ -77,6 +112,26 @@ class User extends Authenticatable
     public function couple()
     {
         return $this->belongsTo(Couple::class);
+    }
+
+    public function pushSubscriptions()
+    {
+        return $this->hasMany(PushSubscription::class);
+    }
+
+    /**
+     * Status kesibukan terakhir (bisa sudah kedaluwarsa; pakai activeStatus()).
+     */
+    public function status()
+    {
+        return $this->hasOne(UserStatus::class);
+    }
+
+    public function activeStatus(): ?UserStatus
+    {
+        $status = $this->relationLoaded('status') ? $this->status : $this->status()->first();
+
+        return $status?->isActive() ? $status : null;
     }
 
     /**

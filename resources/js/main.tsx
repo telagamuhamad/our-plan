@@ -8,6 +8,7 @@ import { RouterProvider } from 'react-router';
 import { createAppRouter } from '@/app/router';
 import { ApiError } from '@/lib/api';
 import { listenForInstallPrompt } from '@/lib/install';
+import { listenForPushNavigation } from '@/lib/push';
 import { watchSystemTheme } from '@/lib/theme';
 
 listenForInstallPrompt();
@@ -26,6 +27,9 @@ const queryClient = new QueryClient({
 });
 
 const router = createAppRouter();
+
+// Ketuk notifikasi saat app sudah terbuka: service worker meminta pindah halaman.
+listenForPushNavigation((path) => void router.navigate(path));
 
 createRoot(document.getElementById('app')!).render(
     <StrictMode>

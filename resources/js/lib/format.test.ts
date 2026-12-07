@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatDate, formatRupiah, greetingFor, hourIn, initials, todayIn } from './format';
+import { formatDate, formatRupiah, formatTime, greetingFor, hourDifference, hourIn, initials, timeAgo, todayIn } from './format';
 import { detectPlatform } from './install';
 import { resolveTheme } from './theme';
 import { timezoneLabel, utcOffset } from './timezone';
@@ -30,6 +30,28 @@ describe('format', () => {
     it('builds initials', () => {
         expect(initials('Ayu Lestari Putri')).toBe('AP');
         expect(initials('bima')).toBe('BI');
+    });
+
+    it('describes how long ago something happened, in Indonesian', () => {
+        const now = new Date('2026-12-07T12:00:00Z');
+        const ago = (seconds: number) => timeAgo(new Date(now.getTime() - seconds * 1000).toISOString(), now);
+
+        expect(ago(20)).toBe('baru saja');
+        expect(ago(5 * 60)).toBe('5 menit yang lalu');
+        expect(ago(3 * 3600)).toBe('3 jam yang lalu');
+        expect(ago(30 * 3600)).toBe('kemarin');
+        expect(ago(3 * 86400)).toBe('3 hari yang lalu');
+        expect(timeAgo('2026-11-20T10:00:00Z', now)).toBe('20 Nov');
+        expect(timeAgo(null, now)).toBe('');
+    });
+
+    it('shows the time gap and the time in each zone', () => {
+        const instant = new Date('2026-12-06T16:30:00Z');
+
+        expect(hourDifference('Asia/Jakarta', 'Asia/Tokyo', instant)).toBe(2);
+        expect(hourDifference('Asia/Tokyo', 'Asia/Jakarta', instant)).toBe(-2);
+        expect(hourDifference('Asia/Jakarta', 'Asia/Kolkata', instant)).toBe(-1.5);
+        expect(formatTime('Asia/Tokyo', instant)).toBe('01:30');
     });
 });
 

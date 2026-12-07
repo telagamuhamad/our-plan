@@ -1,4 +1,4 @@
-import { CalendarHeart, Images, PiggyBank } from 'lucide-react';
+import { CalendarHeart, PiggyBank } from 'lucide-react';
 import { PageHeader } from '@/app/AppShell';
 import { Card, EmptyState } from '@/components/ui';
 
@@ -21,10 +21,6 @@ function ComingSoon({ title, subtitle, icon, description }: { title: string; sub
             </Card>
         </>
     );
-}
-
-export function MomentsPage() {
-    return <ComingSoon title="Momen" subtitle="Cerita kecil kalian hari ini" icon={<Images />} description="Foto, tulisan, dan voice note berdua akan tinggal di sini." />;
 }
 
 export function PlansPage() {

@@ -13,7 +13,8 @@ _Terakhir diperbarui: 6 Desember 2026_
 | Fase 0: Fondasi | ✅ Selesai | Pest + factory + seeder demo, 3 bug lama, env queue/locale/UTC, test isolasi couple (19 kebocoran tercatat untuk Fase 1), Scramble `/docs/api`, CI, Pint seluruh repo. Tersisa hanya persiapan server sebelum merge ke `main` |
 | Fase 1: API v1 inti | ✅ Selesai | 1a isolasi data, 1b notifikasi string + uang integer, 1c media privat + WebP, 1d fondasi v1 (auth/me/couple, Sanctum SPA), 1e 89 endpoint fitur + Policy, 1f `GET /v1/home`. 229 test hijau. `/api` lama tetap hidup |
 | Fase 2: Kerangka PWA | ✅ Selesai | React 19 + TS + Vite 8 + Tailwind 4 di `/app`, design token terang/gelap (kontras diuji), 9 komponen dasar, bottom nav + side rail, auth/pairing/onboarding, manifest + ikon + service worker. 243 test backend + 63 test frontend hijau. Dicek di browser: daftar → pairing dua akun → onboarding → beranda |
-| Fase 3–6 | ⬜ Belum mulai | |
+| Fase 3: Fitur harian | ✅ Dibangun (uji pakai 1 minggu menunggu deploy HTTPS) | Beranda lengkap, status kesibukan, Momen (feed, foto/teks, reaksi, komentar), Kangen + Web Push (queue, jam tenang, status Tidur), halaman notifikasi. 274 test backend (9 test foto gagal hanya di PHP lokal tanpa WebP; hijau di CI) + 75 test frontend. Dicek di browser ukuran HP |
+| Fase 4–6 | ⬜ Belum mulai | |
 
 ---
 
@@ -299,6 +300,7 @@ Scoping: trait `BelongsToCouple` dengan global scope `where couple_id = auth()->
 ### 4.4 Notifikasi dan push
 
 - Pakai sistem **Laravel Notifications** standar (channel `database` + `WebPush`), menggantikan `Notification::create()` manual di 4 service. Tabel `notifications` custom diganti tabel standar Laravel; data lama dimigrasikan.
+  > Diubah saat Fase 3: tabel custom dipertahankan selama versi Blade masih ada; push dikirim dari event `created` model (lihat catatan Fase 3).
 - Semua notifikasi `ShouldQueue`, dengan `QUEUE_CONNECTION=database` + worker di Supervisor.
 - Notifikasi menghormati **jam tenang** dan status *Tidur* penerima. Saat itu notifikasi tetap tersimpan di DB, tapi push-nya ditunda sampai jam tenang selesai.
 - Daftar notifikasi:
@@ -570,13 +572,32 @@ Catatan dan sisa pekerjaan:
 - Ditunda: E2E Playwright, splash screen iOS, optimasi ukuran `motion` (LazyMotion), semuanya di Fase 6
 
 ### Fase 3: Fitur harian (paling sering dibuka)
-- [ ] Beranda lengkap (dual clock, countdown, mood 1-tap, pertanyaan hari ini, momen terbaru)
-- [ ] Status kesibukan (API + UI)
-- [ ] Momen: feed, posting foto/teks, reaksi, komentar
-- [ ] Missing You + Web Push (subscriptions, notifikasi ber-queue, jam tenang)
-- [ ] Notifikasi di dalam app
+- [x] Beranda lengkap (dual clock, countdown, mood 1-tap, pertanyaan hari ini, momen terbaru)
+  - Urutan: sapaan + lonceng (angka belum dibaca) → hari bersama → dua jam (siang/malam, beda hari, selisih jam) + status berdua → ajakan aktifkan notifikasi → hitung mundur ketemu + persiapan → mood 7 emoji 1 ketukan (+ catatan) → pertanyaan hari ini → 3 momen terbaru → tabungan. Tombol **Kangen** melayang di zona jempol
+  - Pertanyaan hari ini dibuka lewat sheet (`?sheet=question`, juga dari push); jawaban pasangan baru terbuka setelah aku menjawab, atau pilih "Jawab saat telepon"
+  - Angka belum dibaca juga dipasang di ikon app (`navigator.setAppBadge`)
+- [x] Status kesibukan (API + UI)
+  - `GET/PUT/DELETE /api/v1/status`, tabel `user_statuses` (satu per user, hilang otomatis lewat `expires_at`). Durasi otomatis: Kerja 8 jam, Di jalan 1 jam, Tidur sampai 07:00 lokal (malam) atau 2 jam (siang), Free 1 jam, Lagi kangen 3 jam; bisa dipilih 1/3/8 jam + catatan 80 karakter
+  - Pertama kali status jadi **Free, telepon yuk** → pasangan dapat notifikasi. Status **Tidur** menunda push seperti jam tenang
+- [x] Momen: feed, posting foto/teks, reaksi, komentar
+  - Feed infinite scroll (cursor), posting teks/foto (foto dikompres di HP: maks 2048px, WebP 0.82), reaksi 5 emoji optimistis (ketuk lagi = batal), detail + komentar, hapus milik sendiri. Voice note diputar, tapi **merekam voice note belum ada** (Fase 5)
+- [x] Missing You + Web Push (subscriptions, notifikasi ber-queue, jam tenang)
+  - `minishlink/web-push`, tabel `push_subscriptions` (endpoint di-hash unik, pindah ke akun yang sedang login), endpoint dibatasi ke layanan push resmi (FCM, Mozilla, Apple, Windows) untuk mencegah SSRF. API: `GET push/config`, `POST/DELETE push/subscriptions`, `POST push/test`
+  - **Setiap** baris di tabel `notifications` (dari API v1 maupun Blade lama) otomatis dikirim sebagai push lewat job `SendPushNotification` (queue, 3 percobaan). Push ditunda sampai jam tenang / status Tidur selesai; notifikasi yang sudah dibaca tidak dikirim; langganan kedaluwarsa (404/410) dihapus. Mood update tidak di-push
+  - Jam tenang per user (`PATCH /me` `quiet_hours_start/end`, boleh melewati tengah malam), diatur di tab Kita → Notifikasi bersama tombol aktifkan/tes/matikan
+  - Pertanyaan hari ini: push "sudah ada" jam 07:00 lokal (`questions:remind`, scheduler per jam) dan "pasangan sudah menjawab, giliranmu"
+  - Service worker: `public/sw-push.js` (diimpor Workbox) menampilkan notifikasi + badge; ketuk → membuka/memfokuskan `/app` di halaman yang dituju. Keluar = push untuk akun itu di HP tersebut dimatikan
+- [x] Notifikasi di dalam app
+  - `/notifications`: daftar (cursor), titik belum dibaca, ketuk = tandai dibaca + buka halaman terkait (`path` dari API), "Baca semua"
 
-**Selesai bila:** dipakai berdua selama 1 minggu penuh tanpa membuka versi Blade lama.
+**Selesai bila:** dipakai berdua selama 1 minggu penuh tanpa membuka versi Blade lama. ⏳ Belum bisa dinilai: butuh deploy HTTPS (push dan pemasangan PWA hanya jalan di HTTPS)
+
+Catatan dan sisa pekerjaan:
+- **Menyimpang dari 4.4:** tabel `notifications` custom **dipertahankan** (versi Blade lama masih memakainya); push dipasang lewat event `created` model, jadi semua sumber ikut. Pindah ke Laravel Notifications dipertimbangkan lagi saat Blade dihapus (Fase 5)
+- **Setup server untuk push:** `php artisan push:vapid` → salin `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` (opsional `VAPID_SUBJECT`) ke `.env`; worker queue (`QUEUE_CONNECTION=database` + Supervisor) dan scheduler (`schedule:run` tiap menit) harus jalan. Tanpa kunci VAPID, app tetap jalan dan menampilkan "Notifikasi belum diaktifkan di server"
+- Tabel baru: `push_subscriptions`, `user_statuses`, kolom `users.quiet_hours_start/end` → jalankan `php artisan migrate`
+- Push belum bisa diuji di browser pane (SW ditolak, izin notifikasi ditolak); logika server diuji lewat `FakePushGateway`. Cek di HP setelah deploy HTTPS: iPhone wajib dipasang ke layar utama dulu (iOS 16.4+)
+- Ditunda: merekam voice note dan edit momen dari UI (Fase 5), pengingat ketemuan / tanggal spesial / milestone tabungan (Fase 4–5)
 
 ### Fase 4: Fitur perencanaan
 - [ ] Rencana: ketemuan (checklist persiapan), perjalanan, foto, jurnal, cerita ketemuan

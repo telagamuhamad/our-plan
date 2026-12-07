@@ -25,6 +25,10 @@ class UserResource extends JsonResource
             'timezone' => $this->timezone,
             'has_couple' => $this->when($isMe, $this->couple_id !== null),
             'has_active_couple' => $this->when($isMe, fn () => $this->hasActiveCouple()),
+            'quiet_hours' => $this->when($isMe, fn () => $this->quiet_hours_start && $this->quiet_hours_end ? [
+                'start' => substr((string) $this->quiet_hours_start, 0, 5),
+                'end' => substr((string) $this->quiet_hours_end, 0, 5),
+            ] : null),
             'created_at' => $this->created_at?->toIso8601String(),
         ];
     }

@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\NotificationType;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\V1\QuestionResource;
 use App\Models\DailyQuestion;
 use App\Models\DailyQuestionTemplate;
+use App\Models\Notification;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -68,12 +70,30 @@ class QuestionController extends Controller
                 "answered_{$slot}_at" => null,
             ]);
         } else {
+            $firstAnswer = $question->{"answer_{$slot}"} === null;
+
             $question->update([
                 "answer_mode_{$slot}" => $mode,
                 "answer_{$slot}" => trim($data['answer']),
                 "answered_by_{$slot}" => $user->id,
                 "answered_{$slot}_at" => now(),
             ]);
+
+            // Kabari pasangan sekali saat pertama menjawab (bukan saat mengedit),
+            // dan hanya bila dia belum menjawab: kalau sudah, jawabannya kini terbuka.
+            $theirSlot = $slot === 'one' ? 'two' : 'one';
+            $partner = $user->partner();
+
+            if ($firstAnswer && $partner && $question->{"answer_{$theirSlot}"} === null) {
+                Notification::create([
+                    'user_id' => $partner->id,
+                    'couple_id' => $user->couple_id,
+                    'type' => NotificationType::QuestionAnswered,
+                    'actor_id' => $user->id,
+                    'message' => __('api.question_answered', ['name' => $user->name]),
+                    'link' => '/questions',
+                ]);
+            }
         }
 
         return new QuestionResource($question->fresh());

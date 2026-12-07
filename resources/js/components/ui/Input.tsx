@@ -1,4 +1,4 @@
-import { useId, type InputHTMLAttributes, type ReactNode, type Ref, type SelectHTMLAttributes } from 'react';
+import { useId, type InputHTMLAttributes, type ReactNode, type Ref, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 import { cn } from '@/lib/cn';
 
 const CONTROL =
@@ -51,6 +51,22 @@ export interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
 
 export function Select({ className, ref, ...props }: SelectProps) {
     return <select ref={ref} className={cn(CONTROL, 'appearance-none pr-10', className)} {...props} />;
+}
+
+export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
+    ref?: Ref<HTMLTextAreaElement>;
+}
+
+/** Area teks yang tingginya mengikuti isi (field-sizing), dengan batas tinggi. */
+export function Textarea({ className, ref, rows = 3, ...props }: TextareaProps) {
+    return (
+        <textarea
+            ref={ref}
+            rows={rows}
+            className={cn(CONTROL, 'max-h-[40dvh] resize-none py-3 leading-relaxed [field-sizing:content]', className)}
+            {...props}
+        />
+    );
 }
 
 /** Input + Field dalam satu komponen untuk form sederhana. */

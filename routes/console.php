@@ -2,6 +2,7 @@
 
 use App\Console\Commands\GenerateDailyQuestion;
 use App\Console\Commands\ProcessRecurringSavings;
+use App\Console\Commands\RemindDailyQuestion;
 use App\Console\Commands\SendMeetingReminders;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
@@ -17,3 +18,6 @@ Artisan::command('inspire', function () {
 Schedule::command(SendMeetingReminders::class)->dailyAt('08:00')->timezone('Asia/Jakarta');
 Schedule::command(GenerateDailyQuestion::class)->dailyAt('06:00')->timezone('Asia/Jakarta');
 Schedule::command(ProcessRecurringSavings::class)->dailyAt('00:30')->timezone('Asia/Jakarta');
+
+// Tiap jam: hanya user yang jam lokalnya 07:00 yang diproses (dua timezone berbeda).
+Schedule::command(RemindDailyQuestion::class)->hourly()->withoutOverlapping();

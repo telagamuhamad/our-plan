@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\NotificationType;
 use App\Models\Concerns\BelongsToCouple;
+use App\Services\PushService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use InvalidArgumentException;
@@ -48,6 +49,9 @@ class Notification extends Model
                 );
             }
         });
+
+        // Setiap notifikasi baru (dari v1 maupun Blade lama) juga dikirim sebagai Web Push.
+        static::created(fn (Notification $notification) => app(PushService::class)->notify($notification));
     }
 
     public function typeEnum(): NotificationType

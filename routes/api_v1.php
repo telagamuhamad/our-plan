@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CoupleController;
 use App\Http\Controllers\Api\V1\MeController;
+use App\Http\Controllers\Api\V1\PushController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -41,6 +42,12 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('couple/confirm', [CoupleController::class, 'confirm'])->name('couple.confirm');
     Route::patch('couple', [CoupleController::class, 'update'])->name('couple.update');
     Route::delete('couple', [CoupleController::class, 'destroy'])->name('couple.destroy');
+
+    // Web Push per browser/HP
+    Route::get('push/config', [PushController::class, 'config'])->name('push.config');
+    Route::post('push/subscriptions', [PushController::class, 'subscribe'])->middleware('throttle:10,1')->name('push.subscribe');
+    Route::delete('push/subscriptions', [PushController::class, 'unsubscribe'])->name('push.unsubscribe');
+    Route::post('push/test', [PushController::class, 'test'])->middleware('throttle:3,1')->name('push.test');
 
     // Fitur: hanya untuk couple yang sudah aktif.
     Route::middleware('couple.active')->group(function () {

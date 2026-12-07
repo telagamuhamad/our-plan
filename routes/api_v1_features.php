@@ -15,6 +15,7 @@ use App\Http\Controllers\Api\V1\RecurringSavingController;
 use App\Http\Controllers\Api\V1\SavingCategoryController;
 use App\Http\Controllers\Api\V1\SavingController;
 use App\Http\Controllers\Api\V1\SavingTransactionController;
+use App\Http\Controllers\Api\V1\StatusController;
 use App\Http\Controllers\Api\V1\TaskController;
 use App\Http\Controllers\Api\V1\TripController;
 use App\Http\Controllers\Api\V1\TripPhotoController;
@@ -73,6 +74,9 @@ Route::get('questions/today', [QuestionController::class, 'today'])->name('quest
 Route::get('questions', [QuestionController::class, 'index'])->name('questions.index');
 Route::put('questions/{question}/answer', [QuestionController::class, 'answer'])->name('questions.answer');
 Route::post('missing-you', [MissingYouController::class, 'store'])->name('missing-you.store');
+Route::get('status', [StatusController::class, 'show'])->name('status.show');
+Route::put('status', [StatusController::class, 'update'])->name('status.update');
+Route::delete('status', [StatusController::class, 'destroy'])->name('status.destroy');
 
 // Rencana
 Route::apiResource('goals', GoalController::class);

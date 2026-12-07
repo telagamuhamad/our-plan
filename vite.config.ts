@@ -37,6 +37,8 @@ export default defineConfig({
                 globIgnores: ['**/*-{cyrillic,cyrillic-ext,greek,greek-ext,vietnamese}-*.woff2'],
                 navigateFallback: null,
                 cleanupOutdatedCaches: true,
+                // Handler push & klik notifikasi (public/sw-push.js).
+                importScripts: ['/sw-push.js'],
                 runtimeCaching: [
                     {
                         // Halaman PWA (shell Blade): network-first, fallback ke cache saat offline.

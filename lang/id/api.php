@@ -59,6 +59,26 @@ return [
         'cooldown' => 'Kamu sudah mengirim 3 kali dalam satu jam terakhir. Coba lagi nanti ya.',
     ],
 
+    'push' => [
+        'not_configured' => 'Notifikasi push belum diaktifkan di server.',
+        'unsupported_endpoint' => 'Layanan push browser ini tidak dikenali.',
+        'no_subscription' => 'Aktifkan notifikasi di HP ini dulu.',
+        'test_title' => 'Notifikasi aktif 🎉',
+        'test_body' => 'Begini nanti kabar dari pasanganmu muncul.',
+        'question_title' => '💬 Pertanyaan hari ini sudah ada',
+        'question_body' => 'Jawab dulu, nanti jawaban pasanganmu terbuka.',
+    ],
+
+    'status' => [
+        'free_message' => ':name lagi free, telepon yuk 📞',
+    ],
+
+    'question_answered' => ':name sudah menjawab pertanyaan hari ini. Giliranmu!',
+
+    'quiet_hours' => [
+        'both_required' => 'Isi jam mulai dan jam selesai, atau kosongkan keduanya.',
+    ],
+
     'moment' => [
         'attachment_required' => 'Momen foto atau voice note wajib menyertakan file.',
         'content_required' => 'Momen teks wajib berisi tulisan.',

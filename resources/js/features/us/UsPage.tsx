@@ -1,8 +1,9 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { CalendarHeart, ChevronRight, Clock, Download, LogOut, Monitor, Moon, Sun, type LucideIcon } from 'lucide-react';
+import { Bell, CalendarHeart, ChevronRight, Clock, Download, LogOut, Monitor, Moon, Sun, type LucideIcon } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { PageHeader } from '@/app/AppShell';
 import { InstallGuide } from '@/components/InstallGuide';
+import { PushSettingsPanel } from '@/components/PushSettings';
 import { TimezoneSelect } from '@/components/TimezoneSelect';
 import { Avatar, Button, Card, Chip, Sheet, TextField, toast } from '@/components/ui';
 import { ApiError, apiData } from '@/lib/api';
@@ -13,7 +14,7 @@ import { useTheme, type ThemePreference } from '@/lib/theme';
 import { timezoneLabel } from '@/lib/timezone';
 import type { Couple, User } from '@/lib/types';
 
-type OpenSheet = 'together' | 'timezone' | 'install' | null;
+type OpenSheet = 'together' | 'timezone' | 'notifications' | 'install' | null;
 
 const THEMES: { value: ThemePreference; label: string; icon: LucideIcon }[] = [
     { value: 'system', label: 'Otomatis', icon: Monitor },
@@ -55,6 +56,7 @@ export function UsPage() {
                     onClick={() => setSheet('together')}
                 />
                 <Row icon={Clock} title="Zona waktumu" value={timezoneLabel(user.timezone)} onClick={() => setSheet('timezone')} />
+                <Row icon={Bell} title="Notifikasi" value={user.quiet_hours ? `Jam tenang ${user.quiet_hours.start}–${user.quiet_hours.end}` : 'Kangen, reaksi, komentar'} onClick={() => setSheet('notifications')} />
                 <Row icon={Download} title="Pasang aplikasi" value="Buka dari layar utama HP" onClick={() => setSheet('install')} />
             </Card>
 
@@ -79,6 +81,9 @@ export function UsPage() {
             </Sheet>
             <Sheet open={sheet === 'timezone'} onOpenChange={(open) => !open && close()} title="Zona waktumu" description="Ubah saat kamu pindah kota atau negara.">
                 <TimezoneForm user={user} onSaved={close} />
+            </Sheet>
+            <Sheet open={sheet === 'notifications'} onOpenChange={(open) => !open && close()} title="Notifikasi" description="Diatur per HP. Pasanganmu mengatur miliknya sendiri.">
+                <PushSettingsPanel user={user} />
             </Sheet>
             <Sheet open={sheet === 'install'} onOpenChange={(open) => !open && close()} title="Pasang Our Plan">
                 <div className="pb-2">
