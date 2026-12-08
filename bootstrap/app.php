@@ -44,6 +44,10 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'couple.active' => EnsureActiveCouple::class,
         ]);
+
+        // Proxy di mesin yang sama (nginx di server, cloudflared saat tes di HP)
+        // meneruskan X-Forwarded-Proto/Host, supaya URL aset & media ikut https.
+        $middleware->trustProxies(at: ['127.0.0.1', '::1']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         Sentry::handles($exceptions);

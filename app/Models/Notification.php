@@ -54,6 +54,30 @@ class Notification extends Model
         static::created(fn (Notification $notification) => app(PushService::class)->notify($notification));
     }
 
+    /**
+     * Kabari pasangan si pelaku (notifikasi di app + push). Null bila belum berpasangan.
+     *
+     * @param  array<string, mixed>  $params  pengganti untuk teks lang `api.activity.{key}`; :name otomatis
+     */
+    public static function toPartnerOf(User $actor, NotificationType $type, string $key, array $params = [], string $link = '/', ?int $postId = null): ?self
+    {
+        $partner = $actor->partner();
+
+        if ($partner === null) {
+            return null;
+        }
+
+        return self::create([
+            'user_id' => $partner->id,
+            'couple_id' => $actor->couple_id,
+            'type' => $type,
+            'actor_id' => $actor->id,
+            'post_id' => $postId,
+            'message' => __("api.activity.{$key}", ['name' => $actor->name, ...$params]),
+            'link' => $link,
+        ]);
+    }
+
     public function typeEnum(): NotificationType
     {
         return NotificationType::from($this->type);

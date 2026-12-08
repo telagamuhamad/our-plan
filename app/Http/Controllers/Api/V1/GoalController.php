@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\NotificationType;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\V1\GoalResource;
 use App\Models\CoupleGoal;
+use App\Models\Notification;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -38,6 +40,8 @@ class GoalController extends Controller
 
         $data = $this->validated($request);
         $goal = CoupleGoal::create([...$data, 'created_by' => $request->user()->id, ...$this->completion($data)]);
+
+        Notification::toPartnerOf($request->user(), NotificationType::Goal, 'goal', ['title' => $goal->title], "/plans/goals/{$goal->id}");
 
         return (new GoalResource($goal->fresh()))->response()->setStatusCode(201);
     }

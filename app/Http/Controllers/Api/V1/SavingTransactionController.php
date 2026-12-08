@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\NotificationType;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\V1\SavingResource;
 use App\Http\Resources\V1\SavingTransactionResource;
+use App\Models\Notification;
 use App\Models\Saving;
 use App\Models\SavingTransaction;
 use App\Services\SavingService;
@@ -68,6 +70,11 @@ class SavingTransactionController extends Controller
             return [$transaction, $locked->fresh()];
         });
 
+        Notification::toPartnerOf($user, NotificationType::SavingActivity, $data['type'], [
+            'amount' => 'Rp'.number_format($data['amount'], 0, ',', '.'),
+            'saving' => $saving->name,
+        ], "/savings/{$saving->id}");
+
         if ($data['type'] === 'deposit') {
             $savings->checkMilestone($saving, $user);
             $saving->checkAndMarkCompleted();
@@ -127,6 +134,12 @@ class SavingTransactionController extends Controller
 
             return [$source->fresh(), $target->fresh()];
         });
+
+        Notification::toPartnerOf($user, NotificationType::SavingActivity, 'transfer', [
+            'amount' => 'Rp'.number_format($data['amount'], 0, ',', '.'),
+            'from' => $source->name,
+            'to' => $target->name,
+        ], "/savings/{$target->id}");
 
         return response()->json(['data' => [
             'source' => new SavingResource($source->load('category')),

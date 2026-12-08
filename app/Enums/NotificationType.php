@@ -31,6 +31,15 @@ enum NotificationType: string
     case DatePlan = 'date_plan';
     case DatePlanReminder = 'date_plan_reminder';
     case SpecialDate = 'special_date';
+    case StatusUpdate = 'status_update';
+    case Moment = 'moment';
+    case Meeting = 'meeting';
+    case Trip = 'trip';
+    case Journal = 'journal';
+    case Goal = 'goal';
+    case Task = 'task';
+    case TaskCompleted = 'task_completed';
+    case SavingActivity = 'saving_activity';
 
     /**
      * @return list<string>

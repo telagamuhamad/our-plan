@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\NotificationType;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\V1\MomentResource;
+use App\Models\Notification;
 use App\Models\TimelinePost;
 use App\Support\Media\MediaStorage;
 use Illuminate\Http\JsonResponse;
@@ -90,6 +92,10 @@ class MomentController extends Controller
 
             throw $e;
         }
+
+        Notification::toPartnerOf($request->user(), NotificationType::Moment, 'moment_'.$data['type'], [
+            'excerpt' => str((string) $moment->content)->squish()->limit(80),
+        ], "/moments/{$moment->id}", $moment->id);
 
         return (new MomentResource($this->loaded($moment)))->response()->setStatusCode(201);
     }

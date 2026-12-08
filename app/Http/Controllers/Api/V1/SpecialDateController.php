@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\NotificationType;
 use App\Http\Controllers\Controller;
+use App\Models\Notification;
 use App\Models\SpecialDate;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -29,6 +31,8 @@ class SpecialDateController extends Controller
     public function store(Request $request): JsonResponse
     {
         $date = SpecialDate::create([...$this->validated($request), 'created_by' => $request->user()->id]);
+
+        Notification::toPartnerOf($request->user(), NotificationType::SpecialDate, 'special_date', ['title' => $date->title], '/us/dates');
 
         return response()->json(['data' => self::present($date, $request->user())], 201);
     }

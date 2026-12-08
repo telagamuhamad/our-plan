@@ -142,7 +142,9 @@ describe('savings', function () {
             ->assertJsonValidationErrors('target_saving_id');
 
         expect($from->transactions()->where('type', 'transfer')->count())->toBe(1)
-            ->and($to->transactions()->where('type', 'transfer')->count())->toBe(1);
+            ->and($to->transactions()->where('type', 'transfer')->count())->toBe(1)
+            ->and(Notification::where('user_id', $this->partner->id)->where('type', 'saving_activity')->pluck('message')->all())
+            ->toBe(["{$this->me->name} memindahkan Rp200.000 dari \"{$from->name}\" ke \"{$to->name}\"."]);
     });
 
     it('summarises totals and each partner contribution', function () {

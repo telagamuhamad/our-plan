@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\NotificationType;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\V1\JournalResource;
+use App\Models\Notification;
 use App\Models\TravelJournal;
 use App\Support\CoupleRules;
 use Illuminate\Http\JsonResponse;
@@ -47,6 +49,9 @@ class JournalController extends Controller
         $this->authorize('create', TravelJournal::class);
 
         $journal = TravelJournal::create([...$this->validated($request), 'user_id' => $request->user()->id]);
+
+        Notification::toPartnerOf($request->user(), NotificationType::Journal, 'journal', ['title' => $journal->title],
+            $journal->travel_id ? "/plans/trips/{$journal->travel_id}" : '/plans?tab=trips');
 
         return (new JournalResource($journal->fresh()->load('user')))->response()->setStatusCode(201);
     }

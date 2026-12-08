@@ -109,7 +109,7 @@ describe('delivery', function () {
             ->and($this->gateway->payloadsFor($this->me->id))->toBe([]);
     });
 
-    it('links reactions and comments to the moment, and skips mood edits', function () {
+    it('links reactions to the moment, and pushes mood changes under one tag', function () {
         subscribe($this->partner);
 
         Sanctum::actingAs($this->partner);
@@ -121,10 +121,36 @@ describe('delivery', function () {
         $this->putJson('/api/v1/moods/today', ['mood' => 'tired'])->assertOk();
 
         $payloads = $this->gateway->payloadsFor($this->partner->id);
-        expect(array_column($payloads, 'url'))->toBe(["/app/moments/{$moment}", '/app/'])
-            ->and($payloads[1]['title'])->toBe('Mood Telaga hari ini')
-            // mood_update tetap tersimpan di app, tapi tidak membunyikan HP.
-            ->and(Notification::where('user_id', $this->partner->id)->where('type', 'mood_update')->exists())->toBeTrue();
+        expect(array_column($payloads, 'url'))->toBe(["/app/moments/{$moment}", '/app/', '/app/'])
+            ->and(array_column($payloads, 'title'))->toBe(['Telaga', 'Mood Telaga hari ini', 'Mood Telaga berubah'])
+            // Mood terbaru menggantikan notifikasi mood sebelumnya di HP.
+            ->and(array_column($payloads, 'tag'))->toBe(["moment-{$moment}", 'mood', 'mood']);
+    });
+
+    it('tells the partner about everyday activity', function () {
+        subscribe($this->partner);
+
+        $this->postJson('/api/v1/moments', ['type' => 'text', 'content' => 'Lagi makan bakso'])->assertCreated();
+        $this->putJson('/api/v1/status', ['status' => 'sleep'])->assertOk();
+        $this->putJson('/api/v1/status', ['status' => 'sleep', 'note' => 'capek'])->assertOk(); // catatan saja: tidak dikabari
+        $goal = $this->postJson('/api/v1/goals', ['title' => 'Nikah 2027'])->assertCreated()->json('data.id');
+        $this->postJson('/api/v1/tasks', ['title' => 'Cari gedung', 'goal_id' => $goal, 'assignee' => 'partner'])->assertCreated();
+        $mine = $this->postJson('/api/v1/tasks', ['title' => 'Urus surat', 'assignee' => 'me'])->assertCreated()->json('data.id'); // tugas sendiri: diam
+        $this->patchJson("/api/v1/tasks/{$mine}", ['is_completed' => true])->assertOk();
+        $this->postJson('/api/v1/special-dates', ['title' => 'Jadian', 'date' => '2024-02-14'])->assertCreated();
+        $this->postJson('/api/v1/savings', ['name' => 'Tiket pesawat', 'target_amount' => 3000000])->assertCreated();
+
+        expect(Notification::where('user_id', $this->partner->id)->orderBy('id')->pluck('message', 'type')->all())->toBe([
+            'moment' => 'Telaga membagikan momen baru: "Lagi makan bakso"',
+            'status_update' => 'Telaga sekarang: 😴 Tidur',
+            'goal' => 'Telaga membuat goal baru: "Nikah 2027".',
+            'task' => 'Telaga memberimu tugas: "Cari gedung".',
+            'task_completed' => 'Telaga menyelesaikan tugas "Urus surat" ✅',
+            'special_date' => 'Telaga menambahkan tanggal spesial "Jadian".',
+            'saving_activity' => 'Telaga membuat tabungan baru "Tiket pesawat" dengan target Rp3.000.000.',
+        ])
+            ->and(array_column($this->gateway->payloadsFor($this->partner->id), 'url'))->toContain("/app/plans/goals/{$goal}", '/app/us/dates')
+            ->and(Notification::where('user_id', $this->me->id)->exists())->toBeFalse();
     });
 
     it('forgets subscriptions the browser has revoked', function () {

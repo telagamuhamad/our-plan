@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\NotificationType;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\V1\TripResource;
+use App\Models\Notification;
 use App\Models\Travel;
 use App\Support\CoupleRules;
 use Illuminate\Http\JsonResponse;
@@ -47,6 +49,8 @@ class TripController extends Controller
         $this->authorize('create', Travel::class);
 
         $trip = Travel::create($this->validated($request));
+
+        Notification::toPartnerOf($request->user(), NotificationType::Trip, 'trip', ['destination' => $trip->destination], "/plans/trips/{$trip->id}");
 
         return (new TripResource($this->loaded($trip)))->response()->setStatusCode(201);
     }

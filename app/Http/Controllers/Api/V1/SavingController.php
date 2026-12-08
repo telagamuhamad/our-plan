@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\NotificationType;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\V1\SavingResource;
+use App\Models\Notification;
 use App\Models\Saving;
 use App\Models\SavingTransaction;
 use App\Support\CoupleRules;
@@ -55,6 +57,11 @@ class SavingController extends Controller
         $this->authorize('create', Saving::class);
 
         $saving = Saving::create([...$this->validated($request), 'user_id' => $request->user()->id]);
+
+        Notification::toPartnerOf($request->user(), NotificationType::SavingActivity, $saving->target_amount ? 'saving_created_target' : 'saving_created', [
+            'saving' => $saving->name,
+            'amount' => 'Rp'.number_format((int) $saving->target_amount, 0, ',', '.'),
+        ], "/savings/{$saving->id}");
 
         return (new SavingResource($saving->fresh()->load('category')))->response()->setStatusCode(201);
     }

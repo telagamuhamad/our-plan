@@ -2,9 +2,12 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\NotificationType;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\V1\MeetingResource;
 use App\Models\Meeting;
+use App\Models\Notification;
+use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -58,6 +61,11 @@ class MeetingController extends Controller
         $this->authorize('create', Meeting::class);
 
         $meeting = Meeting::create($this->withLegacyDate($this->validated($request)));
+
+        Notification::toPartnerOf($request->user(), NotificationType::Meeting, 'meeting', [
+            'location' => $meeting->location,
+            'date' => $meeting->start_date ? Carbon::parse($meeting->start_date)->translatedFormat('j M Y') : '-',
+        ], "/plans/meetings/{$meeting->id}");
 
         return (new MeetingResource($meeting->fresh()))->response()->setStatusCode(201);
     }

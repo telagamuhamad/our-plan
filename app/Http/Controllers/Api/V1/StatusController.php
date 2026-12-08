@@ -47,7 +47,7 @@ class StatusController extends Controller
         ]);
 
         $user = $request->user();
-        $wasFree = $user->activeStatus()?->status === 'free';
+        $previous = $user->activeStatus()?->status;
 
         $status = UserStatus::updateOrCreate(['user_id' => $user->id], [
             'status' => $data['status'],
@@ -57,8 +57,16 @@ class StatusController extends Controller
                 : UserStatus::defaultExpiry($data['status'], $user),
         ]);
 
-        // "Free, telepon yuk" adalah ajakan: kabari pasangan (sekali, bukan tiap ganti catatan).
-        if ($data['status'] === 'free' && ! $wasFree && ($partner = $user->partner())) {
+        // Kabari pasangan saat status berganti (bukan tiap ganti catatan). "Free" punya teks ajakannya sendiri.
+        if ($data['status'] !== 'free' && $data['status'] !== $previous) {
+            $meta = UserStatus::STATUSES[$data['status']];
+            Notification::toPartnerOf($user, NotificationType::StatusUpdate, 'status', [
+                'emoji' => $meta['emoji'],
+                'label' => $meta['label'].($status->note ? " · {$status->note}" : ''),
+            ]);
+        }
+
+        if ($data['status'] === 'free' && $previous !== 'free' && ($partner = $user->partner())) {
             Notification::create([
                 'user_id' => $partner->id,
                 'couple_id' => $user->couple_id,

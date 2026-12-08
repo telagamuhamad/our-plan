@@ -25,6 +25,16 @@ Buka `http://localhost:8000/app`.
 
 Job terjadwal (`php artisan schedule:work` di lokal, cron `schedule:run` di server): pertanyaan harian, setoran rutin, pengingat ketemuan, jadwal call (15 menit sebelum), surat yang sudah bisa dibuka, dan tanggal spesial (08:00 waktu lokal).
 
+### Tes di HP (tunnel HTTPS)
+
+PWA, push, dan mikrofon butuh HTTPS, jadi HP membuka laptop lewat [cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/) quick tunnel.
+
+1. Sekali saja: pasang cloudflared (`winget install --id Cloudflare.cloudflared`) dan tambahkan `*.trycloudflare.com` ke `SANCTUM_STATEFUL_DOMAINS` di `.env` supaya cookie login berlaku di domain tunnel.
+2. `npm run build` (dev server Vite tidak ikut di-tunnel), lalu `php artisan serve` dan `php artisan queue:work`.
+3. `cloudflared tunnel --url http://127.0.0.1:8000` → buka alamat `https://….trycloudflare.com/app` yang muncul di HP. Di iPhone: Bagikan → Tambah ke Layar Utama agar push aktif.
+
+URL aset & media otomatis ikut https karena proxy lokal (127.0.0.1) dipercaya (`bootstrap/app.php`). Selama tunnel hidup, app bisa dibuka siapa pun yang tahu alamatnya: pakai akun uji dan matikan (Ctrl+C) setelah selesai. Alamatnya berganti setiap kali dijalankan.
+
 ## Tes
 
 ```bash

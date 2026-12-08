@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\NotificationType;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\V1\TaskResource;
 use App\Models\CoupleGoal;
 use App\Models\CoupleTask;
+use App\Models\Notification;
 use App\Support\CoupleRules;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -71,6 +73,11 @@ class TaskController extends Controller
 
             return $task;
         });
+
+        $assignee = $data['assignee'] ?? 'both';
+        if ($assignee !== 'me') {
+            Notification::toPartnerOf($user, NotificationType::Task, $assignee === 'both' ? 'task_both' : 'task', ['title' => $task->title], $this->taskLink($task));
+        }
 
         return (new TaskResource($task->fresh()))->response()->setStatusCode(201);
     }
@@ -145,6 +152,15 @@ class TaskController extends Controller
         $task->update($data['is_completed']
             ? ['is_completed' => true, 'completed_by' => $user->id, 'completed_at' => now()]
             : ['is_completed' => false, 'completed_by' => null, 'completed_at' => null]);
+
+        if ($data['is_completed']) {
+            Notification::toPartnerOf($user, NotificationType::TaskCompleted, 'task_completed', ['title' => $task->title], $this->taskLink($task));
+        }
+    }
+
+    private function taskLink(CoupleTask $task): string
+    {
+        return $task->goal_id ? "/plans/goals/{$task->goal_id}" : '/plans?tab=goals';
     }
 
     private function refreshGoals(?int ...$goalIds): void

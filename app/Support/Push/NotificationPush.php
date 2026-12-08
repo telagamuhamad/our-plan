@@ -24,7 +24,10 @@ class NotificationPush
             NotificationType::SpecialDate => '/us/dates',
             NotificationType::SavingMilestone25, NotificationType::SavingMilestone50, NotificationType::SavingMilestone75,
             NotificationType::SavingMilestone100, NotificationType::SavingOverdue => '/savings',
-            default => '/',
+            NotificationType::MoodCheckIn, NotificationType::MoodUpdate, NotificationType::MissingYou,
+            NotificationType::PartnerFree, NotificationType::StatusUpdate => '/',
+            // Jenis lain menyimpan rute PWA-nya sendiri di kolom link.
+            default => str_starts_with((string) $notification->link, '/') ? (string) $notification->link : '/',
         };
     }
 
@@ -37,8 +40,16 @@ class NotificationPush
         $type = $notification->typeEnum();
 
         $title = match ($type) {
-            // Mengubah mood berkali-kali tidak perlu membunyikan HP pasangan.
-            NotificationType::MoodUpdate => null,
+            NotificationType::MoodUpdate => "Mood {$actor} berubah",
+            NotificationType::StatusUpdate => "Status {$actor}",
+            NotificationType::Moment => "📸 Momen baru dari {$actor}",
+            NotificationType::Meeting => '🗓️ Rencana ketemuan baru',
+            NotificationType::Trip => '🧳 Perjalanan baru',
+            NotificationType::Journal => "📔 Jurnal dari {$actor}",
+            NotificationType::Goal => '🎯 Goal baru',
+            NotificationType::Task => '📝 Tugas baru',
+            NotificationType::TaskCompleted => '✅ Tugas selesai',
+            NotificationType::SavingActivity => '💰 Tabungan',
             NotificationType::MissingYou => "💗 {$actor} lagi kangen kamu",
             NotificationType::MoodCheckIn => "Mood {$actor} hari ini",
             NotificationType::QuestionAnswered => "💬 {$actor} sudah menjawab",
@@ -60,6 +71,9 @@ class NotificationPush
 
         $tag = match ($type) {
             NotificationType::Reaction, NotificationType::Comment, NotificationType::Mention => "moment-{$notification->post_id}",
+            // Mood & status terbaru menggantikan notifikasi sebelumnya di HP, bukan menumpuk.
+            NotificationType::MoodCheckIn, NotificationType::MoodUpdate => 'mood',
+            NotificationType::StatusUpdate, NotificationType::PartnerFree => 'status',
             default => $type->value,
         };
 
