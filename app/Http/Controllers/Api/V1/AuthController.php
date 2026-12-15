@@ -128,7 +128,9 @@ class AuthController extends Controller
             throw ValidationException::withMessages(['device_name' => __('api.auth.device_name_required')]);
         }
 
-        Auth::guard('web')->login($user, $request->boolean('remember'));
+        // "Ingat saya" aktif secara default (login & daftar): saat sesi server habis
+        // (SESSION_LIFETIME), cookie ini membuat user tetap masuk sampai menekan Keluar.
+        Auth::guard('web')->login($user, $request->boolean('remember', true));
         $request->session()->regenerate();
         $request->setUserResolver(fn () => $user);
 

@@ -56,7 +56,7 @@ return [
     ],
 
     'missing_you' => [
-        'cooldown' => 'Kamu sudah mengirim 3 kali dalam satu jam terakhir. Coba lagi nanti ya.',
+        'cooldown' => 'Kamu sudah mengirim :limit kali dalam satu jam terakhir. Coba lagi nanti ya.',
     ],
 
     'push' => [

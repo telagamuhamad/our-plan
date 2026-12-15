@@ -1,8 +1,9 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Bell, CalendarHeart, PartyPopper, ChevronRight, Clock, Download, LogOut, Mail, Monitor, Moon, Sun, type LucideIcon } from 'lucide-react';
+import { Bell, CalendarHeart, PartyPopper, ChevronRight, Clock, Download, KeyRound, LogOut, Mail, Monitor, Moon, Pencil, Sun, UserRound, type LucideIcon } from 'lucide-react';
 import { useNavigate } from 'react-router';
 import { useState, type ReactNode } from 'react';
 import { PageHeader } from '@/app/AppShell';
+import { ConfirmSheet } from '@/components/ConfirmSheet';
 import { InstallGuide } from '@/components/InstallGuide';
 import { PushSettingsPanel } from '@/components/PushSettings';
 import { TimezoneSelect } from '@/components/TimezoneSelect';
@@ -14,8 +15,9 @@ import { sessionKeys, useLogout, useSession } from '@/lib/session';
 import { useTheme, type ThemePreference } from '@/lib/theme';
 import { timezoneLabel } from '@/lib/timezone';
 import type { Couple, User } from '@/lib/types';
+import { PasswordForm, ProfileForm } from './ProfileForms';
 
-type OpenSheet = 'together' | 'timezone' | 'notifications' | 'install' | null;
+type OpenSheet = 'profile' | 'password' | 'together' | 'timezone' | 'notifications' | 'install' | 'logout' | null;
 
 const THEMES: { value: ThemePreference; label: string; icon: LucideIcon }[] = [
     { value: 'system', label: 'Otomatis', icon: Monitor },
@@ -43,11 +45,16 @@ export function UsPage() {
             <PageHeader title="Kita" subtitle={couple.name ?? undefined} />
 
             <Card className="mb-4 flex items-center justify-around gap-2 p-5 text-center">
-                <Person user={user} label="Kamu" />
+                <Person user={user} label="Kamu" onEdit={() => setSheet('profile')} />
                 <span aria-hidden className="text-2xl text-primary">
                     ♥
                 </span>
                 {partner ? <Person user={partner} label="Pasangan" /> : null}
+            </Card>
+
+            <Card className="mb-4 p-1.5">
+                <Row icon={UserRound} title="Profil kamu" value={`${user.name} · @${user.username}`} onClick={() => setSheet('profile')} />
+                <Row icon={KeyRound} title="Kata sandi" value="Ganti kata sandi akunmu" onClick={() => setSheet('password')} />
             </Card>
 
             <Card className="mb-4 p-1.5">
@@ -76,10 +83,26 @@ export function UsPage() {
                 </div>
             </Card>
 
-            <Button variant="danger" block icon={<LogOut aria-hidden className="size-4" />} loading={logout.isPending} onClick={() => logout.mutate()}>
+            <Button variant="danger" block icon={<LogOut aria-hidden className="size-4" />} loading={logout.isPending} onClick={() => setSheet('logout')}>
                 Keluar
             </Button>
 
+            <ConfirmSheet
+                open={sheet === 'logout'}
+                onOpenChange={(open) => !open && !logout.isPending && close()}
+                title="Keluar dari Our Plan?"
+                description="Notifikasi dari pasanganmu berhenti di HP ini sampai kamu masuk lagi."
+                confirmLabel="Keluar"
+                loading={logout.isPending}
+                onConfirm={() => logout.mutate()}
+            />
+
+            <Sheet open={sheet === 'profile'} onOpenChange={(open) => !open && close()} title="Profil kamu" description="Nama dan foto ini yang dilihat pasanganmu.">
+                <ProfileForm user={user} onSaved={close} />
+            </Sheet>
+            <Sheet open={sheet === 'password'} onOpenChange={(open) => !open && close()} title="Ganti kata sandi" description="Perangkat lain yang masuk dengan akunmu akan keluar.">
+                <PasswordForm onSaved={close} />
+            </Sheet>
             <Sheet open={sheet === 'together'} onOpenChange={(open) => !open && close()} title="Tanggal jadian" description="Pasanganmu ikut melihat perubahan ini.">
                 <TogetherForm user={user} couple={couple} onSaved={close} />
             </Sheet>
@@ -98,15 +121,30 @@ export function UsPage() {
     );
 }
 
-function Person({ user, label }: { user: User; label: string }) {
-    return (
-        <div className="flex min-w-0 flex-col items-center gap-2">
-            <Avatar name={user.name} src={user.avatar_url} size="lg" />
-            <div className="min-w-0">
-                <p className="truncate font-semibold">{user.name}</p>
-                <p className="text-xs text-muted">{label}</p>
-            </div>
-        </div>
+function Person({ user, label, onEdit }: { user: User; label: string; onEdit?: () => void }) {
+    const content = (
+        <>
+            <span className="relative">
+                <Avatar name={user.name} src={user.avatar_url} size="lg" />
+                {onEdit ? (
+                    <span aria-hidden className="absolute -right-1 -bottom-1 inline-flex size-6 items-center justify-center rounded-full bg-primary-strong text-on-primary ring-2 ring-surface">
+                        <Pencil className="size-3" />
+                    </span>
+                ) : null}
+            </span>
+            <span className="block min-w-0">
+                <span className="block truncate font-semibold">{user.name}</span>
+                <span className="block text-xs text-muted">{label}</span>
+            </span>
+        </>
+    );
+
+    return onEdit ? (
+        <button type="button" onClick={onEdit} aria-label={`Ubah profil ${user.name}`} className="flex min-w-0 flex-col items-center gap-2 rounded-2xl p-1">
+            {content}
+        </button>
+    ) : (
+        <div className="flex min-w-0 flex-col items-center gap-2">{content}</div>
     );
 }
 

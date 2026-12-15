@@ -65,8 +65,8 @@ describe('home', () => {
             'GET /home': { body: { data: home() } },
             'POST /missing-you': () =>
                 ++sent === 1
-                    ? { status: 201, body: { data: { id: 1, message: 'x', sent_at: null, remaining_quota: 2 } } }
-                    : { status: 429, body: { message: 'Sudah 3 kali dalam satu jam. Coba lagi nanti ya.' } },
+                    ? { status: 201, body: { data: { id: 1, message: 'x', sent_at: null, remaining_quota: 9 } } }
+                    : { status: 429, body: { message: 'Sudah 10 kali dalam satu jam. Coba lagi nanti ya.' } },
         });
         const user = userEvent.setup();
         renderApp('/');
@@ -77,6 +77,6 @@ describe('home', () => {
 
         await waitFor(() => expect(button).toBeEnabled());
         await user.click(button);
-        expect(await screen.findByText('Sudah 3 kali dalam satu jam. Coba lagi nanti ya.')).toBeInTheDocument();
+        expect(await screen.findByText('Sudah 10 kali dalam satu jam. Coba lagi nanti ya.')).toBeInTheDocument();
     });
 });

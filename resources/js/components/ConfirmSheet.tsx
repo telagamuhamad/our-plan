@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Button, Sheet } from '@/components/ui';
 
-/** Konfirmasi aksi yang tidak bisa dibatalkan (hapus). */
+/** Konfirmasi aksi penting yang tidak bisa dibatalkan (hapus, keluar). */
 export function ConfirmSheet({
     open,
     onOpenChange,

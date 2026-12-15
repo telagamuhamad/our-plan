@@ -28,6 +28,22 @@ it('updates only the fields that are sent', function () {
     $this->patchJson('/api/v1/me', ['timezone' => 'Mars/Olympus'])->assertJsonValidationErrors('timezone');
 });
 
+it('edits name, username and email from the profile sheet', function () {
+    $user = User::factory()->create(['name' => 'Lama', 'username' => 'lama']);
+    Sanctum::actingAs($user);
+
+    $this->patchJson('/api/v1/me', ['name' => 'Ayu Baru', 'username' => 'ayu_baru', 'email' => 'ayu.baru@example.test'])
+        ->assertOk()
+        ->assertJsonPath('data.name', 'Ayu Baru')
+        ->assertJsonPath('data.username', 'ayu_baru')
+        ->assertJsonPath('data.email', 'ayu.baru@example.test');
+
+    $this->patchJson('/api/v1/me', ['name' => '', 'username' => 'ada spasi'])
+        ->assertJsonValidationErrors(['name', 'username']);
+
+    expect($user->fresh()->name)->toBe('Ayu Baru');
+});
+
 it('does not allow taking another username', function () {
     $other = User::factory()->create();
     Sanctum::actingAs(User::factory()->create());

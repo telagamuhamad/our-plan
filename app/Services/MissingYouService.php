@@ -10,6 +10,9 @@ use Illuminate\Database\Eloquent\Collection;
 
 class MissingYouService
 {
+    /** Batas tombol "Kangen" per user dalam satu jam terakhir. */
+    public const HOURLY_LIMIT = 10;
+
     /**
      * Send a "Missing You" notification to the partner.
      *
@@ -45,7 +48,7 @@ class MissingYouService
 
     /**
      * Check if user can send "Missing You" (rate limiting).
-     * Allow maximum 3 times per hour.
+     * Allow maximum HOURLY_LIMIT times per hour.
      */
     public function canSendMissingYou(User $user): bool
     {
@@ -56,7 +59,7 @@ class MissingYouService
             ->where('created_at', '>=', $oneHourAgo)
             ->count();
 
-        return $recentCount < 3;
+        return $recentCount < self::HOURLY_LIMIT;
     }
 
     /**
@@ -71,7 +74,7 @@ class MissingYouService
             ->where('created_at', '>=', $oneHourAgo)
             ->count();
 
-        return max(0, 3 - $recentCount);
+        return max(0, self::HOURLY_LIMIT - $recentCount);
     }
 
     /**
