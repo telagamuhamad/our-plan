@@ -8,7 +8,7 @@ import { useMissingYou } from './api';
 
 /**
  * Tombol "Kangen" melayang di zona jempol. Satu ketukan = pasangan dapat
- * notifikasi (maks. 3x per jam, dibatasi server). Hati kecil "beterbangan" saat terkirim.
+ * notifikasi (maks. 10x per jam, dibatasi server). Hati kecil "beterbangan" saat terkirim.
  */
 export function MissingYouButton({ partnerName }: { partnerName: string }) {
     const send = useMissingYou();

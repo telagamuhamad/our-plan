@@ -7,8 +7,10 @@ use App\Http\Resources\V1\UserResource;
 use App\Services\AvatarService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
+use Laravel\Sanctum\PersonalAccessToken;
 
 class MeController extends Controller
 {
@@ -58,6 +60,13 @@ class MeController extends Controller
         $user->tokens()
             ->when($current && isset($current->id), fn ($query) => $query->whereKeyNot($current->id))
             ->delete();
+
+        // PWA (sesi cookie): cookie "ingat saya" menyimpan hash password lama, jadi HP ini
+        // akan ter-logout begitu sesinya habis. Terbitkan ulang untuk password baru;
+        // perangkat lain tetap keluar karena cookie mereka masih memakai hash lama.
+        if (! $current instanceof PersonalAccessToken && $request->hasSession()) {
+            Auth::guard('web')->login($user, true);
+        }
 
         return response()->json(['message' => __('api.me.password_updated')]);
     }

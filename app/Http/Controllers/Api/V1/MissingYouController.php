@@ -8,7 +8,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
- * Tombol "Kangen". Maksimal 3 kali per jam (429 + Retry-After bila lewat).
+ * Tombol "Kangen". Maksimal 10 kali per jam (MissingYouService::HOURLY_LIMIT; 429 + Retry-After bila lewat).
  */
 class MissingYouController extends Controller
 {
@@ -19,7 +19,7 @@ class MissingYouController extends Controller
 
         if (! $service->canSendMissingYou($user)) {
             return response()->json(
-                ['message' => __('api.missing_you.cooldown')],
+                ['message' => __('api.missing_you.cooldown', ['limit' => MissingYouService::HOURLY_LIMIT])],
                 429,
                 ['Retry-After' => (string) ($service->getTimeUntilNextAvailable($user) ?? 3600)],
             );

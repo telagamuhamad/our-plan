@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import type { Couple } from '@/lib/types';
@@ -131,7 +131,21 @@ describe('app shell', () => {
         }
     });
 
-    it('logs out and returns to login', async () => {
+    it('asks before logging out, and Batal keeps the user signed in', async () => {
+        const { calls } = mockApi({ 'GET /me': { body: { data: me } }, 'GET /couple': { body: { data: couple() } } });
+        const user = userEvent.setup();
+        const { router } = renderApp('/us');
+
+        await user.click(await screen.findByRole('button', { name: 'Keluar' }));
+        const dialog = await screen.findByRole('dialog', { name: 'Keluar dari Our Plan?' });
+        await user.click(within(dialog).getByRole('button', { name: 'Batal' }));
+
+        await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+        expect(router.state.location.pathname).toBe('/us');
+        expect(calls.some((call) => call.path === '/auth/logout')).toBe(false);
+    });
+
+    it('logs out after confirming and returns to login', async () => {
         let loggedIn = true;
         const { calls } = mockApi({
             'GET /me': () => (loggedIn ? { body: { data: me } } : { status: 401, body: {} }),
@@ -145,6 +159,9 @@ describe('app shell', () => {
         const { router } = renderApp('/us');
 
         await user.click(await screen.findByRole('button', { name: 'Keluar' }));
+        expect(calls.some((call) => call.path === '/auth/logout')).toBe(false);
+        const dialog = await screen.findByRole('dialog', { name: 'Keluar dari Our Plan?' });
+        await user.click(within(dialog).getByRole('button', { name: 'Keluar' }));
 
         await waitFor(() => expect(router.state.location.pathname).toBe('/login'));
         expect(router.state.location.search).toBe('');

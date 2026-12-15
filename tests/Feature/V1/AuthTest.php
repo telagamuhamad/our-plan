@@ -4,8 +4,10 @@ use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Testing\TestResponse;
 use Laravel\Sanctum\PersonalAccessToken;
 use Laravel\Sanctum\Sanctum;
+use Tests\TestCase;
 
 /*
 | /api/v1/auth: token untuk klien native, cookie sesi untuk PWA.
@@ -69,6 +71,88 @@ it('logs the pwa in with a session cookie instead of a token', function () use (
     expect(PersonalAccessToken::count())->toBe(0);
 
     $this->withHeaders($spa)->getJson('/api/v1/me')->assertOk()->assertJsonPath('data.id', $user->id);
+});
+
+/**
+ * Simulasi membuka app lagi setelah sesi server habis (SESSION_LIFETIME): yang tersisa
+ * di HP hanya cookie "ingat saya" dari $response.
+ */
+function returnAfterSessionExpired(TestCase $test, TestResponse $response): TestCase
+{
+    $name = Auth::guard('web')->getRecallerName();
+    $recaller = $response->getCookie($name)?->getValue();
+    expect($recaller)->not->toBeNull();
+
+    $test->flushSession();
+    app('auth')->forgetGuards();
+
+    return $test->withCredentials()->withCookie($name, $recaller);
+}
+
+describe('staying signed in on the pwa', function () use ($spa) {
+    it('keeps the user signed in after login once the session expires', function () use ($spa) {
+        $user = User::factory()->create(['password' => 'rahasia123']);
+
+        $login = $this->withHeaders($spa)
+            ->postJson('/api/v1/auth/login', ['login' => $user->username, 'password' => 'rahasia123'])
+            ->assertOk();
+
+        returnAfterSessionExpired($this, $login)
+            ->withHeaders($spa)->getJson('/api/v1/me')
+            ->assertOk()->assertJsonPath('data.id', $user->id);
+    });
+
+    it('keeps a freshly registered user signed in too', function () use ($spa) {
+        $register = $this->withHeaders($spa)->postJson('/api/v1/auth/register', [
+            'name' => 'Telaga',
+            'username' => 'telaga_m',
+            'email' => 'telaga@example.test',
+            'password' => 'rahasia123',
+            'password_confirmation' => 'rahasia123',
+        ])->assertCreated();
+
+        returnAfterSessionExpired($this, $register)
+            ->withHeaders($spa)->getJson('/api/v1/me')
+            ->assertOk()->assertJsonPath('data.username', 'telaga_m');
+    });
+
+    it('stays signed in on this phone after changing the password', function () use ($spa) {
+        $user = User::factory()->create(['password' => 'rahasia123']);
+        $this->withHeaders($spa)
+            ->postJson('/api/v1/auth/login', ['login' => $user->username, 'password' => 'rahasia123'])
+            ->assertOk();
+
+        $changed = $this->withHeaders($spa)->putJson('/api/v1/me/password', [
+            'current_password' => 'rahasia123',
+            'password' => 'passwordbaru1',
+            'password_confirmation' => 'passwordbaru1',
+        ])->assertOk();
+
+        $this->withHeaders($spa)->getJson('/api/v1/me')->assertOk();
+
+        returnAfterSessionExpired($this, $changed)
+            ->withHeaders($spa)->getJson('/api/v1/me')
+            ->assertOk()->assertJsonPath('data.id', $user->id);
+    });
+
+    it('signs out for real when the user taps Keluar', function () use ($spa) {
+        $user = User::factory()->create(['password' => 'rahasia123']);
+        $login = $this->withHeaders($spa)
+            ->postJson('/api/v1/auth/login', ['login' => $user->username, 'password' => 'rahasia123'])
+            ->assertOk();
+        $name = Auth::guard('web')->getRecallerName();
+
+        $logout = $this->withCredentials()->withCookie($name, $login->getCookie($name)->getValue())
+            ->withHeaders($spa)->postJson('/api/v1/auth/logout')
+            ->assertNoContent();
+
+        // Browser diminta menghapus cookie, dan cookie lama pun sudah tidak berlaku.
+        expect($logout->getCookie($name, false)->getExpiresTime())->toBeLessThan(time());
+
+        returnAfterSessionExpired($this, $login)
+            ->withHeaders($spa)->getJson('/api/v1/me')
+            ->assertUnauthorized();
+    });
 });
 
 it('asks non-browser clients for a device_name', function () {

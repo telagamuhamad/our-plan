@@ -127,8 +127,8 @@ describe('daily question', function () {
 });
 
 describe('missing you', function () {
-    it('notifies the partner up to three times an hour', function () {
-        foreach ([2, 1, 0] as $remaining) {
+    it('notifies the partner up to ten times an hour', function () {
+        foreach (range(9, 0) as $remaining) {
             $this->postJson('/api/v1/missing-you', ['message' => 'Kangen!'])
                 ->assertCreated()
                 ->assertJsonPath('data.remaining_quota', $remaining);
@@ -136,9 +136,10 @@ describe('missing you', function () {
 
         $this->postJson('/api/v1/missing-you')
             ->assertStatus(429)
-            ->assertHeader('Retry-After');
+            ->assertHeader('Retry-After')
+            ->assertJsonPath('message', 'Kamu sudah mengirim 10 kali dalam satu jam terakhir. Coba lagi nanti ya.');
 
-        expect(Notification::where('user_id', $this->partner->id)->where('type', 'missing_you')->count())->toBe(3);
+        expect(Notification::where('user_id', $this->partner->id)->where('type', 'missing_you')->count())->toBe(10);
 
         $this->travel(61)->minutes();
         $this->postJson('/api/v1/missing-you')->assertCreated();

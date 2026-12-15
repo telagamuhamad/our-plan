@@ -13,8 +13,9 @@ export interface AvatarProps {
 
 /** Foto profil, atau inisial bila tidak ada / gagal dimuat. */
 export function Avatar({ name, src, size = 'md', className }: AvatarProps) {
-    const [failed, setFailed] = useState(false);
-    const showImage = Boolean(src) && !failed;
+    // Disimpan per URL: foto baru (mis. setelah ganti foto profil) dicoba lagi walau yang lama gagal.
+    const [failedSrc, setFailedSrc] = useState<string | null>(null);
+    const showImage = Boolean(src) && failedSrc !== src;
 
     return (
         <span
@@ -25,7 +26,7 @@ export function Avatar({ name, src, size = 'md', className }: AvatarProps) {
             )}
         >
             {showImage ? (
-                <img src={src!} alt={name} className="size-full object-cover" onError={() => setFailed(true)} />
+                <img src={src!} alt={name} className="size-full object-cover" onError={() => setFailedSrc(src ?? null)} />
             ) : (
                 <span aria-label={name} role="img">
                     {initials(name)}
