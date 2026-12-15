@@ -1,8 +1,10 @@
 name: CI
 
 on:
+  # production dites lewat deploy.yml (memanggil workflow ini sebelum deploy).
   push:
-    branches-ignore: [main] # push ke main sudah ditangani deploy.yml
+    branches-ignore: [production]
+  workflow_call:
   pull_request:
     branches: [main]
 
