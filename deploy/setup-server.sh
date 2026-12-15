@@ -183,7 +183,7 @@ autostart=true
 autorestart=true
 stopwaitsecs=3600
 redirect_stderr=true
-stdout_logfile=${APP_DIR}/storage/logs/worker.log
+stdout_logfile=/var/log/supervisor/ourplan-worker.log
 EOF
   # Worker baru dijalankan setelah tahap app (folder aplikasi belum ada).
 
@@ -275,9 +275,8 @@ stage_app() {
 
   step "Migrasi & cache"
   as_app "cd ${APP_DIR} && php artisan migrate --force"
-  as_app "cd ${APP_DIR} && php artisan storage:link || true"
+  as_app "cd ${APP_DIR} && { [ -L public/storage ] || php artisan storage:link; }"
   as_app "cd ${APP_DIR} && php artisan config:cache && php artisan route:cache && php artisan view:cache"
-  chmod -R 775 "${APP_DIR}/storage" "${APP_DIR}/bootstrap/cache"
 
   step "Jalankan queue worker"
   supervisorctl reread

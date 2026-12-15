@@ -38,6 +38,8 @@ jobs:
           php artisan down --retry=60 || true
           trap 'php artisan up' EXIT
 
+          # Abaikan perubahan permission file (chmod) supaya git pull tidak terganggu.
+          git config core.fileMode false
           git fetch origin production
           git checkout production
           git pull --ff-only origin production
@@ -50,7 +52,5 @@ jobs:
           php artisan config:cache
           php artisan route:cache
           php artisan view:cache
-          php artisan storage:link || true
+          [ -L public/storage ] || php artisan storage:link
           php artisan queue:restart
-
-          chmod -R 775 storage bootstrap/cache
