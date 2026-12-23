@@ -50,6 +50,7 @@ class NotificationPush
             NotificationType::Task => '📝 Tugas baru',
             NotificationType::TaskCompleted => '✅ Tugas selesai',
             NotificationType::SavingActivity => '💰 Tabungan',
+            NotificationType::FinanceActivity => "👛 Keuangan {$actor}",
             NotificationType::MissingYou => "💗 {$actor} lagi kangen kamu",
             NotificationType::MoodCheckIn => "Mood {$actor} hari ini",
             NotificationType::QuestionAnswered => "💬 {$actor} sudah menjawab",

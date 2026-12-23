@@ -46,6 +46,11 @@ return [
         'default_category_locked' => 'Kategori bawaan tidak bisa diubah atau dihapus.',
     ],
 
+    'finance' => [
+        'saving_already_used' => 'Saldo tabungan ":saving" sudah terpakai, jadi setoran ini tidak bisa dikurangi, dipindah, atau dihapus.',
+        'future_date' => 'Tanggal tidak boleh lewat dari hari ini.',
+    ],
+
     'mood' => [
         'saved' => 'Mood hari ini tersimpan.',
     ],
@@ -133,5 +138,13 @@ return [
         'deposit' => ':name menabung :amount ke ":saving".',
         'withdrawal' => ':name mengambil :amount dari ":saving".',
         'special_date' => ':name menambahkan tanggal spesial ":title".',
+        'finance_pocket_created' => ':name membuat pocket baru ":pocket".',
+        'finance_pocket_updated' => ':name mengubah pocket ":pocket".',
+        'finance_pocket_deleted' => ':name menghapus pocket ":pocket".',
+        'finance_income' => ':name mencatat pemasukan :amount (:title) ke pocket ":pocket".',
+        'finance_expense' => ':name mencatat pengeluaran :amount (:title) dari pocket ":pocket".',
+        'finance_saving' => ':name menabung :amount ke ":saving" dari pocket ":pocket".',
+        'finance_updated' => ':name mengubah catatan keuangan ":title" (:amount).',
+        'finance_deleted' => ':name menghapus catatan keuangan ":title" (:amount).',
     ],
 ];

@@ -3,6 +3,8 @@
 use App\Models\CoupleGoal;
 use App\Models\CoupleTask;
 use App\Models\DailyQuestion;
+use App\Models\FinancePocket;
+use App\Models\FinanceTransaction;
 use App\Models\Meeting;
 use App\Models\Notification;
 use App\Models\PostComment;
@@ -30,6 +32,7 @@ beforeEach(function () {
     $trip = Travel::factory()->create(['meeting_id' => $meeting->id]);
     $saving = Saving::factory()->create(['user_id' => $otherOne->id]);
     $goal = CoupleGoal::factory()->create(['couple_id' => $other->id]);
+    $pocket = FinancePocket::factory()->create(['user_id' => $otherOne->id]);
     $moment = TimelinePost::factory()->create(['couple_id' => $other->id]);
 
     $this->foreign = [
@@ -42,6 +45,8 @@ beforeEach(function () {
         'goal' => $goal,
         'task' => CoupleTask::factory()->create(['couple_id' => $other->id, 'goal_id' => $goal->id]),
         'saving' => $saving,
+        'pocket' => $pocket,
+        'finance' => FinanceTransaction::factory()->create(['pocket_id' => $pocket->id]),
         'recurring' => RecurringSaving::factory()->create(['saving_id' => $saving->id, 'user_id' => $otherOne->id]),
         'category' => tap(SavingCategory::factory()->make(), function ($c) use ($other) {
             $c->couple_id = $other->id;
@@ -92,6 +97,10 @@ dataset('foreign endpoints', [
     'category show' => ['get', '/api/v1/saving-categories/{category}'],
     'category update' => ['patch', '/api/v1/saving-categories/{category}'],
     'category delete' => ['delete', '/api/v1/saving-categories/{category}'],
+    'pocket update' => ['patch', '/api/v1/finance/pockets/{pocket}'],
+    'pocket delete' => ['delete', '/api/v1/finance/pockets/{pocket}'],
+    'finance update' => ['patch', '/api/v1/finance/transactions/{finance}'],
+    'finance delete' => ['delete', '/api/v1/finance/transactions/{finance}'],
     'question answer' => ['put', '/api/v1/questions/{question}/answer'],
     'notification delete' => ['delete', '/api/v1/notifications/{notification}'],
 ]);
@@ -109,7 +118,7 @@ it('never lists other couples data', function (string $uri) {
 })->with([
     '/api/v1/meetings', '/api/v1/trips', '/api/v1/journals', '/api/v1/moments', '/api/v1/goals',
     '/api/v1/tasks', '/api/v1/savings', '/api/v1/recurring-savings', '/api/v1/notifications',
-    '/api/v1/questions',
+    '/api/v1/questions', '/api/v1/finance/pockets', '/api/v1/finance/transactions',
 ]);
 
 it('rejects other couples ids in the request body', function (string $uri, array $body, string $field) {
@@ -124,6 +133,8 @@ it('rejects other couples ids in the request body', function (string $uri, array
     'task → foreign goal' => ['/api/v1/tasks', ['title' => 'a', 'goal_id' => '@goal'], 'goal_id'],
     'saving → foreign category' => ['/api/v1/savings', ['name' => 'a', 'target_amount' => 1000, 'category_id' => '@category'], 'category_id'],
     'recurring → foreign saving' => ['/api/v1/recurring-savings', ['saving_id' => '@saving', 'amount' => 10000, 'frequency' => 'monthly', 'start_date' => '2099-01-01'], 'saving_id'],
+    'finance → foreign pocket' => ['/api/v1/finance/transactions', ['type' => 'expense', 'category' => 'food', 'name' => 'a', 'amount' => 1000, 'transaction_date' => '2026-01-01', 'pocket_id' => '@pocket'], 'pocket_id'],
+    'finance → foreign saving' => ['/api/v1/finance/transactions', ['type' => 'expense', 'category' => 'savings', 'name' => 'a', 'amount' => 1000, 'transaction_date' => '2026-01-01', 'saving_id' => '@saving'], 'saving_id'],
     'transfer → foreign target' => ['/api/v1/savings/transfers', ['source_saving_id' => 'OWN_SAVING', 'target_saving_id' => '@saving', 'amount' => 1000], 'target_saving_id'],
     'transfer ← foreign source' => ['/api/v1/savings/transfers', ['source_saving_id' => '@saving', 'target_saving_id' => 'OWN_SAVING', 'amount' => 1000], 'source_saving_id'],
 ]);

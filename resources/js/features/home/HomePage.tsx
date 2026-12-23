@@ -10,7 +10,7 @@ import { useNow } from '@/lib/useNow';
 import { useHome } from './api';
 import { DualClock } from './DualClock';
 import { SpecialDateCard } from '@/features/ldr/SpecialDateCard';
-import { LatestMoments, MeetingCard, SavingsCard } from './HomeCards';
+import { FinanceLinkCard, LatestMoments, MeetingCard, SavingsCard } from './HomeCards';
 import { MissingYouButton } from './MissingYouButton';
 import { MoodCard } from './MoodCard';
 import { QuestionCard } from './QuestionCard';
@@ -62,6 +62,7 @@ function HomeContent({ data }: { data: HomeData }) {
                 <QuestionCard question={data.question_today} partnerName={partner?.user.name ?? 'Pasanganmu'} />
                 <LatestMoments moments={data.latest_moments} />
                 <SavingsCard savings={data.savings} />
+                <FinanceLinkCard />
             </div>
             {partner ? <MissingYouButton partnerName={partner.user.name} /> : null}
         </>

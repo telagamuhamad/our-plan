@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 import { PageHeader } from '@/app/AppShell';
 import { Fab } from '@/components/Fab';
 import { Button, Card, Chip, EmptyState, Skeleton, toast } from '@/components/ui';
+import { MoneyTabs } from '@/features/finance/MoneyTabs';
 import { ApiError } from '@/lib/api';
 import { formatDate, formatRupiah } from '@/lib/format';
 import { monthLabel } from '@/lib/plans';
@@ -50,6 +51,8 @@ export function SavingsPage() {
                     </button>
                 }
             />
+
+            <MoneyTabs />
 
             <div className="space-y-4 pb-16">
                 {summary.data ? (

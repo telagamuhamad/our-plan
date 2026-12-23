@@ -9,13 +9,15 @@ interface NavItem {
     to: string;
     label: string;
     icon: LucideIcon;
+    /** Rute lain yang termasuk tab ini. */
+    also?: string;
 }
 
 export const NAV_ITEMS: NavItem[] = [
     { to: '/', label: 'Beranda', icon: House },
     { to: '/moments', label: 'Momen', icon: Images },
     { to: '/plans', label: 'Rencana', icon: CalendarHeart },
-    { to: '/savings', label: 'Tabungan', icon: PiggyBank },
+    { to: '/savings', label: 'Tabungan', icon: PiggyBank, also: '/finance' },
     { to: '/us', label: 'Kita', icon: Users },
 ];
 
@@ -53,6 +55,8 @@ function AnimatedOutlet() {
 }
 
 function BottomNav() {
+    const { pathname } = useLocation();
+
     return (
         <nav
             aria-label="Navigasi utama"
@@ -68,14 +72,14 @@ function BottomNav() {
                             className={({ isActive }) =>
                                 cn(
                                     'flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors',
-                                    isActive ? 'text-primary-strong' : 'text-muted',
+                                    isActive || pathname === item.also ? 'text-primary-strong' : 'text-muted',
                                 )
                             }
                         >
                             {({ isActive }) => (
                                 <>
-                                    <span className={cn('flex h-8 w-14 items-center justify-center rounded-full transition-colors', isActive && 'bg-primary-soft')}>
-                                        <item.icon aria-hidden className="size-[22px]" strokeWidth={isActive ? 2.4 : 2} />
+                                    <span className={cn('flex h-8 w-14 items-center justify-center rounded-full transition-colors', (isActive || pathname === item.also) && 'bg-primary-soft')}>
+                                        <item.icon aria-hidden className="size-[22px]" strokeWidth={isActive || pathname === item.also ? 2.4 : 2} />
                                     </span>
                                     {item.label}
                                 </>
@@ -89,6 +93,8 @@ function BottomNav() {
 }
 
 function SideRail() {
+    const { pathname } = useLocation();
+
     return (
         <nav aria-label="Navigasi utama" className="fixed inset-y-0 left-0 z-30 hidden w-24 flex-col items-center gap-2 border-r border-border bg-surface py-6 md:flex">
             <LogoMark className="mb-6 size-11" />
@@ -100,7 +106,7 @@ function SideRail() {
                     className={({ isActive }) =>
                         cn(
                             'flex w-20 flex-col items-center gap-1 rounded-2xl py-2.5 text-xs font-semibold transition-colors',
-                            isActive ? 'bg-primary-soft text-on-primary-soft' : 'text-muted hover:bg-surface-2',
+                            isActive || pathname === item.also ? 'bg-primary-soft text-on-primary-soft' : 'text-muted hover:bg-surface-2',
                         )
                     }
                 >

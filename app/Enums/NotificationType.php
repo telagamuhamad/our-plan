@@ -40,6 +40,7 @@ enum NotificationType: string
     case Task = 'task';
     case TaskCompleted = 'task_completed';
     case SavingActivity = 'saving_activity';
+    case FinanceActivity = 'finance_activity';
 
     /**
      * @return list<string>
