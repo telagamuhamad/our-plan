@@ -382,6 +382,67 @@ export interface SavingsInsights {
     best_month: string | null;
 }
 
+/* ---------- Keuangan harian ---------- */
+
+export type FinancePerson = 'me' | 'partner';
+export type FinanceType = 'income' | 'expense';
+export type FinanceCategory =
+    | 'food'
+    | 'groceries'
+    | 'transport'
+    | 'bills'
+    | 'shopping'
+    | 'health'
+    | 'entertainment'
+    | 'date'
+    | 'gift'
+    | 'savings'
+    | 'salary'
+    | 'bonus'
+    | 'business'
+    | 'other';
+
+export interface FinancePocket {
+    id: number;
+    name: string;
+    icon: string | null;
+    opening_balance: number;
+    income_total: number;
+    expense_total: number;
+    /** Saldo awal + pemasukan − pengeluaran, dihitung server. */
+    balance: number;
+    is_mine: boolean;
+}
+
+export interface FinanceTransaction {
+    id: number;
+    type: FinanceType;
+    category: FinanceCategory;
+    name: string;
+    amount: number;
+    transaction_date: string;
+    pocket_id: number;
+    pocket: { id: number; name: string | null; icon: string | null };
+    /** Hanya untuk jenis "savings": tabungan yang menerima setoran. */
+    saving_id: number | null;
+    saving: { id: number; name: string } | null;
+    is_mine: boolean;
+    created_at: string | null;
+}
+
+export interface FinanceSummary {
+    month: string;
+    /** Saldo semua pocket saat ini (bukan per bulan). */
+    balance: number;
+    income: number;
+    /** Tidak termasuk uang yang ditabung. */
+    expense: number;
+    saved: number;
+    net: number;
+    by_category: { category: FinanceCategory; total: number }[];
+    by_day: { date: string; income: number; outgoing: number }[];
+}
+
 export type SpecialDateKind = 'anniversary' | 'birthday' | 'other';
 
 export interface SpecialDate {

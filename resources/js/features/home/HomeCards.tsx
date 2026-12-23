@@ -1,4 +1,4 @@
-import { ChevronRight, Images, Luggage, Mic, PiggyBank } from 'lucide-react';
+import { ChevronRight, Images, Luggage, Mic, PiggyBank, Wallet } from 'lucide-react';
 import { Link } from 'react-router';
 import { Avatar, Card } from '@/components/ui';
 import { formatDate, formatRupiah, timeAgo } from '@/lib/format';
@@ -102,6 +102,22 @@ function MomentThumb({ moment }: { moment: Moment }) {
                 <span className="truncate">{timeAgo(moment.posted_at)}</span>
             </div>
         </Card>
+    );
+}
+
+/** Jalan pintas ke pencatatan keuangan harian. */
+export function FinanceLinkCard() {
+    return (
+        <Link to="/finance" className="block">
+            <Card className="flex items-center gap-3 p-4">
+                <Wallet aria-hidden className="size-6 shrink-0 text-accent-2" />
+                <span className="min-w-0 flex-1">
+                    <span className="block font-semibold">Keuangan harian</span>
+                    <span className="block text-sm text-muted">Catat uang masuk dan keluar hari ini</span>
+                </span>
+                <ChevronRight aria-hidden className="size-5 shrink-0 text-muted" />
+            </Card>
+        </Link>
     );
 }
 

@@ -2,6 +2,9 @@
 
 use App\Http\Controllers\Api\V1\DateIdeaController;
 use App\Http\Controllers\Api\V1\DatePlanController;
+use App\Http\Controllers\Api\V1\FinancePocketController;
+use App\Http\Controllers\Api\V1\FinanceSummaryController;
+use App\Http\Controllers\Api\V1\FinanceTransactionController;
 use App\Http\Controllers\Api\V1\GalleryController;
 use App\Http\Controllers\Api\V1\GoalController;
 use App\Http\Controllers\Api\V1\HomeController;
@@ -115,6 +118,13 @@ Route::get('savings/{saving}/transactions', [SavingTransactionController::class,
 Route::post('savings/{saving}/transactions', [SavingTransactionController::class, 'store'])->name('savings.transactions.store');
 Route::apiResource('saving-categories', SavingCategoryController::class);
 Route::apiResource('recurring-savings', RecurringSavingController::class);
+
+// Keuangan harian (per orang; pasangan hanya bisa melihat)
+Route::prefix('finance')->name('finance.')->group(function () {
+    Route::get('summary', FinanceSummaryController::class)->name('summary');
+    Route::apiResource('pockets', FinancePocketController::class)->except('show');
+    Route::apiResource('transactions', FinanceTransactionController::class)->except('show');
+});
 
 // Notifikasi
 Route::get('notifications/unread-count', [NotificationController::class, 'unreadCount'])->name('notifications.unread-count');

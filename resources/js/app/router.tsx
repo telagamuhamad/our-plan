@@ -108,6 +108,7 @@ export const routes: RouteObject[] = [
                             { path: 'plans/goals/:id', lazy: async () => ({ Component: (await import('@/features/plans/GoalDetailPage')).GoalDetailPage }) },
                             { path: 'savings', lazy: async () => ({ Component: (await import('@/features/savings/SavingsPage')).SavingsPage }) },
                             { path: 'savings/:id', lazy: async () => ({ Component: (await import('@/features/savings/SavingDetailPage')).SavingDetailPage }) },
+                            { path: 'finance', lazy: async () => ({ Component: (await import('@/features/finance/FinancePage')).FinancePage }) },
                             { path: 'us/dates', lazy: async () => ({ Component: (await import('@/features/ldr/SpecialDatesPage')).SpecialDatesPage }) },
                             { path: 'letters', lazy: async () => ({ Component: (await import('@/features/ldr/LettersPage')).LettersPage }) },
                             { path: 'letters/:id', lazy: async () => ({ Component: (await import('@/features/ldr/LettersPage')).LetterDetailPage }) },

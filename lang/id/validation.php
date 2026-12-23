@@ -190,6 +190,7 @@ return [
         'target_amount' => 'target tabungan',
         'category_id' => 'kategori',
         'saving_id' => 'tabungan',
+        'opening_balance' => 'saldo awal',
         'source_saving_id' => 'tabungan asal',
         'target_saving_id' => 'tabungan tujuan',
         'meeting_id' => 'ketemuan',
